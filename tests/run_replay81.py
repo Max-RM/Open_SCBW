@@ -13,7 +13,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('core_dir', type=Path, help='Directory containing STARDAT.MPQ, BROODAT.MPQ and patch_rt.mpq')
-p.add_argument('--map', type=Path, default=ROOT/'app/src/main/assets/native/weave.scx')
+p.add_argument('--map', type=Path, default=ROOT/'OpenSCBW_Android/app/src/main/assets/native/weave.scx')
 p.add_argument('--skip-build', action='store_true')
 p.add_argument('--timeout', type=int, default=240)
 a = p.parse_args()
@@ -26,9 +26,9 @@ out = ROOT/'build-native/replay81'
 out.mkdir(parents=True, exist_ok=True)
 report_path = ROOT/'validation/replay-v81.json'
 tracked = ['tests/native_replay81.cpp', 'tests/run_replay81.py', 'tests/build_native_host.py',
-           'native/replay.h', 'native/runtime.cpp', 'native/multiplayer.h', 'native/hero_mode.h',
-           'native/save_state.h', 'native/generated/wasm_main.cpp', 'native/generated/wasm_backend.cpp',
-           'scripts/prepare_native.py', 'patches/native-supply81.patch', 'patches/native-addon-sound81.patch']
+           'OpenSCBW_Core/native/replay.h', 'OpenSCBW_Core/native/runtime.cpp', 'OpenSCBW_Core/native/multiplayer.h', 'OpenSCBW_Core/native/hero_mode.h',
+           'OpenSCBW_Core/native/save_state.h', 'OpenSCBW_Core/native/generated/wasm_main.cpp', 'OpenSCBW_Core/native/generated/wasm_backend.cpp',
+           'scripts/prepare_native.py', 'OpenSCBW_Core/patches/native-supply81.patch', 'OpenSCBW_Core/patches/native-addon-sound81.patch']
 engine = ['bwgame.h', 'actions.h', 'replay.h', 'replay_saver.h', 'web/sandbox.h', 'web/campaign_ai.h']
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -50,7 +50,7 @@ report = dict(version=81, topic='Replay capture and playback', passed=False,
               scope='Native host simulation with locally supplied original data; not Android-device UI testing.')
 try:
     initial = sources()
-    initial_engine = {name:sha(ROOT/'native-engine'/name) for name in engine}
+    initial_engine = {name:sha(ROOT/'OpenSCBW_Core/native-engine'/name) for name in engine}
     if not a.skip_build:
         # Ordered engine patches are prepared separately. Never regenerate shared
         # native inputs while other ABI builds or tests may be running.
@@ -69,7 +69,7 @@ try:
         if frame.size != (640, 480):
             raise RuntimeError('Unexpected replay framebuffer dimensions')
         frame.save(capture)
-    current_engine = {name:sha(ROOT/'native-engine'/name) for name in engine}
+    current_engine = {name:sha(ROOT/'OpenSCBW_Core/native-engine'/name) for name in engine}
     if sources() != initial or current_engine != initial_engine:
         raise RuntimeError('Native test sources changed during validation; rerun on the integrated source')
     report.update(sourceSha256=initial, integratedEngineHashes=initial_engine,

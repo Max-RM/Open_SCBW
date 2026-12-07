@@ -2,6 +2,7 @@
 """Reproduce native engine input from the pinned source and reviewed campaign patch."""
 import hashlib, json, pathlib, re, subprocess, tarfile, tempfile, shutil
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+CORE = ROOT / 'OpenSCBW_Core'
 
 def extract_source_archive(archive, destination):
     """Extract only ordinary source files into a newly created directory.
@@ -63,7 +64,7 @@ def normalized_patch_counts(text):
     return ''.join(lines)
 
 def apply_source_patch(directory, name):
-    patch_path = ROOT / 'patches' / name
+    patch_path = CORE / 'patches' / name
     patch_program = shutil.which('patch')
     if patch_program:
         result = subprocess.run([patch_program, '--batch', '--forward', '-p1', '-i', str(patch_path)],
@@ -85,10 +86,10 @@ def apply_source_patch(directory, name):
 
 def write(path,text):
     if not path.exists() or path.read_text()!=text:path.write_text(text)
-stage = ROOT / 'native-engine'
-up = json.loads((ROOT/'UPSTREAM.json').read_text())
-assert hashlib.sha256((ROOT/'patches/campaign.patch').read_bytes()).hexdigest() == json.loads((ROOT/'CAMPAIGN-BUILD.json').read_text())['patchSha256']
-archive = ROOT/up['source_archive']['file']
+stage = CORE / 'native-engine'
+up = json.loads((CORE/'UPSTREAM.json').read_text())
+assert hashlib.sha256((CORE/'patches/campaign.patch').read_bytes()).hexdigest() == json.loads((CORE/'CAMPAIGN-BUILD.json').read_text())['patchSha256']
+archive = CORE/up['source_archive']['file']
 assert hashlib.sha256(archive.read_bytes()).hexdigest() == up['source_archive']['sha256']
 # Reconstruct the ordered patch stack from pinned input. Later fixes may touch
 # earlier patch context, so reverse-dry-run detection is no longer sufficient.
@@ -103,7 +104,7 @@ with tempfile.TemporaryDirectory(prefix='openbw-native-source-') as temp:
         apply_source_patch(fresh, name)
     presentation(fresh)
     feedback(fresh)
-    for name in ('native-revision.patch', 'native-missions.patch', 'native-polish33.patch', 'native-saves34.patch', 'native-campaign36.patch', 'native-finale37.patch', 'native-controls38.patch', 'native-polish39.patch', 'native-polish40.patch', 'native-polish41.patch', 'native-polish42.patch', 'native-ai43.patch', 'native-polish44.patch', 'native-ai45.patch', 'native-polish46.patch', 'native-polish54.patch', 'native-polish55.patch', 'native-polish56.patch', 'native-polish57.patch', 'native-polish58.patch', 'native-polish59.patch', 'native-upgrades1.patch', 'native-placement68.patch', 'native-scroll69.patch', 'native-polish77.patch', 'native-polish78.patch', 'native-campaign79.patch', 'native-unit-names79.patch', 'native-fog-target79.patch', 'native-ai-abilities79.patch', 'native-controls80.patch', 'native-ai-production80.patch', 'native-supply81.patch', 'native-addon-sound81.patch', 'native-replay82.patch', 'native-map-invincibility11.patch', 'native-score-names11.patch', 'native-bunker-ai11.patch', 'native-nukes11.patch', 'native-wireframes11.patch', 'native-hero-rescue11.patch', 'native-score-slots11.patch', 'native-desktop11.patch', 'native-hotkeys11.patch', 'native-assimilator11.patch', 'native-detectors11.patch', 'native-dunes11.patch', 'native-community85.patch', 'native-queen-lifetime86.patch'):
+    for name in ('native-revision.patch', 'native-missions.patch', 'native-polish33.patch', 'native-saves34.patch', 'native-campaign36.patch', 'native-finale37.patch', 'native-controls38.patch', 'native-polish39.patch', 'native-polish40.patch', 'native-polish41.patch', 'native-polish42.patch', 'native-ai43.patch', 'native-polish44.patch', 'native-ai45.patch', 'native-polish46.patch', 'native-polish54.patch', 'native-polish55.patch', 'native-polish56.patch', 'native-polish57.patch', 'native-polish58.patch', 'native-polish59.patch', 'native-upgrades1.patch', 'native-placement68.patch', 'native-scroll69.patch', 'native-polish77.patch', 'native-polish78.patch', 'native-campaign79.patch', 'native-unit-names79.patch', 'native-fog-target79.patch', 'native-ai-abilities79.patch', 'native-controls80.patch', 'native-ai-production80.patch', 'native-supply81.patch', 'native-addon-sound81.patch', 'native-replay82.patch', 'native-map-invincibility11.patch', 'native-score-names11.patch', 'native-bunker-ai11.patch', 'native-nukes11.patch', 'native-wireframes11.patch', 'native-hero-rescue11.patch', 'native-score-slots11.patch', 'native-desktop11.patch', 'native-hotkeys11.patch', 'native-assimilator11.patch', 'native-detectors11.patch', 'native-dunes11.patch', 'native-community85.patch', 'native-queen-lifetime86.patch', 'native-performance87.patch'):
         apply_source_patch(fresh, name)
     for source in fresh.rglob('*'):
         if not source.is_file(): continue
@@ -114,7 +115,7 @@ with tempfile.TemporaryDirectory(prefix='openbw-native-source-') as temp:
 # Native builds retain the same entry points but use real pointers and exceptions.
 f=stage/'web/sandbox.h'
 write(f,f.read_text().replace('std::min(200,st.supply_available[u->owner][ri].raw_value / 2)', 'std::min<int>(200,st.supply_available[u->owner][ri].raw_value / 2)'))
-out=ROOT/'native/generated';out.mkdir(parents=True,exist_ok=True)
+out=CORE/'native/generated';out.mkdir(parents=True,exist_ok=True)
 for name in ['wasm_main.cpp','wasm_backend.cpp']:
     text=(stage/'web'/name).read_text()
     text=re.sub(r'__attribute__\(\(import_module\("env"\), import_name\("[^"]+"\)\)\)', '', text)
@@ -128,4 +129,21 @@ p=stage/'bwgame.h';s=p.read_text();s=s.replace('error("update_dead_unit: fixme s
 # Native HUD owns a fixed 128px minimap, independently of the source map size.
 p=stage/'ui/ui.h';s=p.read_text();anchor='\t\tif (minimap_scale > 0 && minimap_scale != 1) {'
 if 'OPENBW_NATIVE_MINIMAP' not in s:s=s.replace(anchor,'\t\t// OPENBW_NATIVE_MINIMAP\n\t\tconst size_t largest = std::max(minimap_width, minimap_height);\n\t\tminimap_width = (minimap_width * 128 + largest / 2) / largest;\n\t\tminimap_height = (minimap_height * 128 + largest / 2) / largest;\n'+anchor,1)
+# The window surface is authoritative. DPI scaling or a window-manager resize can
+# make the real client size differ from the requested one; sync the logical screen
+# so per-frame drawing can never address past the end of the indexed canvas.
+anchor2='\t\t\t\twindow_surface = native_window_drawing::get_window_surface(&wnd);\n'
+sync='''\t\t\t\twindow_surface = native_window_drawing::get_window_surface(&wnd);
+\t\t\t\t// The window surface is authoritative (see prepare_native.py): keep the
+\t\t\t\t// logical screen in sync with the real client size.
+\t\t\t\tif ((int)screen_width != window_surface->w || (int)screen_height != window_surface->h) {
+\t\t\t\t\tscreen_width = window_surface->w;
+\t\t\t\t\tscreen_height = window_surface->h;
+\t\t\t\t\tview_width = (fp16::integer(screen_width) / view_scale).integer_part();
+\t\t\t\t\tview_height = (fp16::integer(screen_height) / view_scale).integer_part();
+\t\t\t\t\tview_scale = (ufp16::integer(screen_width) / view_width).as_signed();
+\t\t\t\t}
+'''
+if 'screen_width != window_surface->w' not in s:
+    s=s.replace(anchor2, sync,1)
 write(p,s)

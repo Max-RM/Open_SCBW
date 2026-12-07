@@ -16,9 +16,9 @@ a = p.parse_args()
 b = r/'build-native/menu76'
 b.mkdir(parents=True, exist_ok=True)
 assets = b/'assets'
-src = r/'app/src/main/java/org/openbw/androidtest'
+src = r/'OpenSCBW_Android/app/src/main/java/org/openscbw/android'
 extract = b/'extract-interface'
-subprocess.run(['g++', '-std=c++17', '-O0', '-I'+str(r/'native-engine'),
+subprocess.run(['g++', '-std=c++17', '-O0', '-I'+str(r/'OpenSCBW_Core/native-engine'),
                 str(r/'tests/extract_interface46.cpp'), '-o', str(extract)], check=True)
 names = {'rez/'+n+'.bin' for n in ['glumain','glucmpgn','gluexpcmpgn','glulogin']}
 names |= {'glue/'+pal+'/'+n for pal in ['palmm','palcs','palnl']
@@ -50,7 +50,7 @@ for name in sorted(more - names):
 tree = ast.parse((r/'tests/run_results46.py').read_text())
 sources = next(ast.literal_eval(n.value) for n in tree.body if isinstance(n,ast.Assign)
                and any(isinstance(t,ast.Name) and t.id == 'sources' for t in n.targets))
-sources.pop('org/openbw/androidtest/Results46Harness.java')
+sources.pop('org/openscbw/android/Results46Harness.java')
 sources['android/graphics/Typeface.java'] = '''package android.graphics;public class Typeface{
  public static final int NORMAL=0,BOLD=1;public int style;public String family="sans-serif";
  public static Typeface DEFAULT=new Typeface(),MONOSPACE=new Typeface();
@@ -77,7 +77,7 @@ sources['android/graphics/Canvas.java'] = sources['android/graphics/Canvas.java'
  'g.drawString(t,x,y);','g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,RenderingHints.VALUE_TEXT_ANTIALIAS_ON);g.setRenderingHint(RenderingHints.KEY_FRACTIONALMETRICS,RenderingHints.VALUE_FRACTIONALMETRICS_ON);g.drawString(t,x,y);')
 
 sources['android/graphics/Canvas.java'] = sources['android/graphics/Canvas.java'].replace('public void translate(', 'public void scale(float x,float y){g.scale(x,y);}public void translate(')
-sources['org/openbw/androidtest/NativeBridge.java'] = r'''package org.openbw.androidtest;
+sources['org/openscbw/android/NativeBridge.java'] = r'''package org.openscbw.android;
 import android.graphics.*;import java.nio.file.*;import java.util.*;
 final class NativeBridge {
  static byte[] archiveText(String path){return null;}
@@ -92,7 +92,7 @@ final class NativeBridge {
  static int[] movieOpenAsset(int slot,String path,boolean audio){throw new UnsupportedOperationException();}
  static void movieFrame(int id,double t,boolean loop,Bitmap bitmap){}static void movieClose(int id){}
 }'''
-sources['org/openbw/androidtest/MenuRecoveryTest.java'] = r'''package org.openbw.androidtest;
+sources['org/openscbw/android/MenuRecoveryTest.java'] = r'''package org.openscbw.android;
 import android.graphics.*;import java.nio.file.*;import java.util.*;import javax.imageio.ImageIO;
 public class MenuRecoveryTest {
  static int checks;static void check(boolean value,String message){checks++;if(!value)throw new AssertionError(message);}
@@ -183,7 +183,7 @@ main = surface[start:end]
 start = surface.index('      if (page.equals("campaign")) {',end)
 end = surface.index('      if (page.equals("briefing"))',start)
 campaign = surface[start:end]
-sources['org/openbw/androidtest/FallbackActions.java'] = r'''package org.openbw.androidtest;
+sources['org/openscbw/android/FallbackActions.java'] = r'''package org.openscbw.android;
 import android.graphics.*;import java.util.*;
 class FallbackActions {
  Paint paint=new Paint(); void fallback(Canvas c,String t,float x,float y,int size,int color){}
@@ -215,7 +215,7 @@ class FallbackActions {
  static void check(boolean v,String why){if(!v)throw new AssertionError(why);}
 }'''
 
-sources['org/openbw/androidtest/FontFallbackTest.java'] = (r/'tests/FontFallbackTest.java').read_text()
+sources['org/openscbw/android/FontFallbackTest.java'] = (r/'tests/FontFallbackTest.java').read_text()
 for name, text in sources.items():
     target = b/name
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -224,11 +224,11 @@ real = [src/n for n in ['NativeArt.java','NativeGlue.java','MenuLabels.java','Cl
 classes = b/'classes'
 subprocess.run(['javac','-encoding','UTF-8','-d',str(classes),*[str(b/n) for n in sources],*map(str,real)],check=True)
 result = subprocess.run(['java','-Djava.awt.headless=true','-cp',str(classes),
-                         'org.openbw.androidtest.MenuRecoveryTest',str(assets),str(b)],capture_output=True,text=True)
+                         'org.openscbw.android.MenuRecoveryTest',str(assets),str(b)],capture_output=True,text=True)
 print(result.stdout+result.stderr)
 result.check_returncode()
-palette_test = b/'org/openbw/androidtest/InterfacePaletteTest.java'
-palette_test.write_text(r'''package org.openbw.androidtest;
+palette_test = b/'org/openscbw/android/InterfacePaletteTest.java'
+palette_test.write_text(r'''package org.openscbw.android;
 import java.io.*;import java.nio.file.*;import java.util.*;import java.util.zip.*;import org.json.*;
 public class InterfacePaletteTest {
  static void write(File file,boolean palette,boolean complete)throws Exception {
@@ -252,7 +252,7 @@ public class InterfacePaletteTest {
 }''')
 jar = r/'build-native/json-20240303.jar'
 subprocess.run(['javac','-encoding','UTF-8','-cp',str(jar),'-d',str(classes),str(src/'InterfaceData.java'),str(src/'MissionBundle.java'),str(src/'CampaignCatalog.java'),str(palette_test)],check=True)
-palette = subprocess.run(['java','-cp',str(classes)+os.pathsep+str(jar),'org.openbw.androidtest.InterfacePaletteTest',
+palette = subprocess.run(['java','-cp',str(classes)+os.pathsep+str(jar),'org.openscbw.android.InterfacePaletteTest',
                           str(b/'interface-test.zip')],capture_output=True,text=True,check=True)
 print(palette.stdout)
 report = {'passed':True,'physicalAndroid':False,'version':'1.0.7','versionCode':77,
@@ -261,8 +261,8 @@ report = {'passed':True,'physicalAndroid':False,'version':'1.0.7','versionCode':
           for f in real+[src/n for n in ['NativeSurface.java','InterfaceData.java','GameContent.java','MainActivity.java']]+[Path(__file__),r/'tests/FontFallbackTest.java']}}
 if a.baseline:
     baseline = b/'baseline-classes'
-    test = b/'org/openbw/androidtest/BaselineFailure.java'
-    test.write_text('''package org.openbw.androidtest;import java.nio.file.*;
+    test = b/'org/openscbw/android/BaselineFailure.java'
+    test.write_text('''package org.openscbw.android;import java.nio.file.*;
 public class BaselineFailure {public static void main(String[]args){NativeBridge.root=Paths.get(args[0]);
  new NativeGlue(new NativeArt(),"glumain","palmm",false);
  try{new NativeGlue(new NativeArt(),"glucmpgn","palcs",true);throw new AssertionError("Baseline unexpectedly passed");}
@@ -271,7 +271,7 @@ public class BaselineFailure {public static void main(String[]args){NativeBridge
     subprocess.run(['javac','-encoding','UTF-8','-d',str(baseline),*shim,str(a.baseline/'NativeArt.java'),
                     str(a.baseline/'NativeGlue.java'),str(test)],check=True)
     old = subprocess.run(['java','-Djava.awt.headless=true','-cp',str(baseline),
-                         'org.openbw.androidtest.BaselineFailure',str(assets)],capture_output=True,text=True,check=True)
+                         'org.openscbw.android.BaselineFailure',str(assets)],capture_output=True,text=True,check=True)
     print(old.stdout)
     report['baselineReproduction'] = old.stdout.strip()
 (r/'validation/menu-recovery-v1.0.7.json').write_text(json.dumps(report,indent=2)+'\n')

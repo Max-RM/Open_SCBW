@@ -23,12 +23,12 @@ proof_digest=sha(proof_path)
 proof=json.loads(proof_path.read_text())
 assert proof['passed'] and proof['nativeEngineRebuilt']
 for name,digest in proof['sourceSha256'].items():assert sha(ROOT/name)==digest,name
-sources=[p for p in (ROOT/'app/src/main').rglob('*') if p.is_file()]
-sources += [ROOT/n for n in ('app/build.gradle','build.gradle','settings.gradle','gradle.properties','scripts/build_nearby.py','tests/package_guide_format11.py')]
+sources=[p for p in (ROOT/'OpenSCBW_Android/app/src/main').rglob('*') if p.is_file()]
+sources += [ROOT/n for n in ('OpenSCBW_Android/app/build.gradle','build.gradle','OpenSCBW_Android/settings.gradle','OpenSCBW_Android/gradle.properties','scripts/build_nearby.py','tests/package_guide_format11.py')]
 before={str(p.relative_to(ROOT)):sha(p) for p in sources}
 work=Path(tempfile.mkdtemp(prefix='stardroid-guide-format11-')); assets=work/'assets';libs=work/'libs';assets.mkdir();libs.mkdir()
-for name in ('native','missions'):shutil.copytree(ROOT/'app/src/main/assets'/name,assets/name)
-for name in ('COPYING','NOTICE.txt'):shutil.copyfile(ROOT/'vendor/libsmacker'/name,assets/('libsmacker-'+name))
+for name in ('native','missions'):shutil.copytree(ROOT/'OpenSCBW_Android/app/src/main/assets'/name,assets/name)
+for name in ('COPYING','NOTICE.txt'):shutil.copyfile(ROOT/'OpenSCBW_Core/vendor/libsmacker'/name,assets/('libsmacker-'+name))
 for name,digest in proof['librarySha256'].items():
     source=VERIFIED_LIBS/name;assert sha(source)==digest,name
     target=libs/name;target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(source,target)
@@ -58,10 +58,10 @@ badging=run(bt/'aapt2','dump','badging',apk);previous_badging=run(bt/'aapt2','du
 assert "versionCode='83' versionName='1.1'" in badging
 assert re.findall(r'uses-permission[^\n]+',badging)==re.findall(r'uses-permission[^\n]+',previous_badging)
 assert "minSdkVersion:'26'" in badging and "targetSdkVersion:'35'" in badging
-bridge=(ROOT/'app/src/main/java/org/openbw/androidtest/NativeBridge.java').read_text()
+bridge=(ROOT/'OpenSCBW_Android/app/src/main/java/org/openscbw/android/NativeBridge.java').read_text()
 methods=re.findall(r'static native \S+ (\w+)\(',bridge);assert len(methods)==47 and 'replayScenario' in methods
-assert re.search(r'ENGINE\s*=\s*84\b',(ROOT/'native/replay.h').read_text())
-assert re.search(r'BUILD\s*=\s*84\b',(ROOT/'app/src/main/java/org/openbw/androidtest/NearbyProtocol.java').read_text())
+assert re.search(r'ENGINE\s*=\s*84\b',(ROOT/'OpenSCBW_Core/native/replay.h').read_text())
+assert re.search(r'BUILD\s*=\s*84\b',(ROOT/'OpenSCBW_Android/app/src/main/java/org/openscbw/android/NearbyProtocol.java').read_text())
 with zipfile.ZipFile(apk)as z,zipfile.ZipFile(PREVIOUS)as old:
     assert z.testzip()is None
     entries={n for n in z.namelist()if n.startswith(('assets/','lib/')) and not n.endswith('/')}
@@ -69,14 +69,14 @@ with zipfile.ZipFile(apk)as z,zipfile.ZipFile(PREVIOUS)as old:
     assert entries==old_entries
     for n in entries:
         assert z.read(n)==old.read(n),n
-        if n=='assets/native/ui-languages.tsv':assert z.read(n)==(ROOT/'app/src/main/assets/native/ui-languages.tsv').read_bytes()
+        if n=='assets/native/ui-languages.tsv':assert z.read(n)==(ROOT/'OpenSCBW_Android/app/src/main/assets/native/ui-languages.tsv').read_bytes()
     assert not any(n.lower().endswith(('.mpq','.p12','.jks','.keystore','.gid','.fnt','.wasm','.html','.js'))for n in z.namelist())
     for name,digest in proof['librarySha256'].items():
         binary=z.read('lib/'+name);assert hashlib.sha256(binary).hexdigest()==digest,name
         assert binary[:6]==b'\x7fELF\x02\x01'
         if name.endswith('libopenbw.so'):
             symbols=run(TOOLS/'android-ndk-r27d/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-nm','-D','--defined-only',libs/name)
-            for method in methods:assert 'Java_org_openbw_androidtest_NativeBridge_'+method in symbols,method
+            for method in methods:assert 'Java_org_openscbw_android_NativeBridge_'+method in symbols,method
         phoff=struct.unpack_from('<Q',binary,32)[0];phsize,phcount=struct.unpack_from('<HH',binary,54)
         for i in range(phcount):
             f=struct.unpack_from('<IIQQQQQQ',binary,phoff+phsize*i)

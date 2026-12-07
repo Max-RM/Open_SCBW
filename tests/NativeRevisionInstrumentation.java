@@ -1,4 +1,4 @@
-package org.openbw.androidtest;
+package org.openscbw.android;
 
 import android.content.*;
 import android.graphics.*;
@@ -27,13 +27,13 @@ public final class NativeRevisionInstrumentation extends NativeInstrumentation {
     Bundle result=new Bundle();
     try {
       output=new File(getTargetContext().getExternalFilesDir(null),"native-revision");output.mkdirs();
-      recordPackageHashes();report.put("version",getTargetContext().getPackageManager().getPackageInfo("org.openbw.androidtest",0).versionName);report.put("android",Build.VERSION.RELEASE);
+      recordPackageHashes();report.put("version",getTargetContext().getPackageManager().getPackageInfo("org.openscbw.android",0).versionName);report.put("android",Build.VERSION.RELEASE);
       report.put("abi",Build.SUPPORTED_ABIS[0]);report.put("originalGameAssets",false);
       MainActivity activity=(MainActivity)startActivitySync(new Intent(getTargetContext(),MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
       waitForIdleSync();
       String[] text={""};
       runOnMainSync(() -> text[0]=allText(activity.getWindow().getDecorView()));
-      for(String label:new String[]{"App Options","StarDroid · "+getTargetContext().getPackageManager().getPackageInfo("org.openbw.androidtest",0).versionName,"Installed content","StarCraft.mpq","BroodWar.mpq","Install.exe","13 movies","4 movies"})
+      for(String label:new String[]{"App Options","StarCraft · "+getTargetContext().getPackageManager().getPackageInfo("org.openscbw.android",0).versionName,"Installed content","StarCraft.mpq","BroodWar.mpq","Install.exe","13 movies","4 movies"})
         check(text[0].contains(label),"Missing app/import guidance: "+label);
       pass("movieImportGuidanceAndCounts");
       check(hint("Cancel",true,0,0,0,"").equals("Cancel"),"Free cancel shows a price");

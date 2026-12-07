@@ -15,7 +15,7 @@ sys.path.insert(0, str(r/'scripts'))
 from rebuild_mission_mpq import cipher, hash_name
 b = r/'build-native/import76'
 b.mkdir(parents=True, exist_ok=True)
-src = r/'app/src/main/java/org/openbw/androidtest'
+src = r/'OpenSCBW_Android/app/src/main/java/org/openscbw/android'
 jar = r/'build-native/json-20240303.jar'
 
 def font():
@@ -56,7 +56,7 @@ entries['glue\\palcs\\backgnd.pcx'] = pcx(640,480,1)
 entries['glue\\palcs\\tfont.pcx'] = pcx(8,6,1)
 for row in json.loads((r/'missions.json').read_text()):
     # Use the actual catalog's base-game mission allowlists.
-    path = r/'app/src/main/assets/missions'/f"{row['id']}-files.txt"
+    path = r/'OpenSCBW_Android/app/src/main/assets/missions'/f"{row['id']}-files.txt"
     if path.exists() and not row['id'].startswith('exp'):
         entries[path.read_text().splitlines()[0]] = b'TEST'+bytes(4)
 archive(b/'full.mpq',entries)
@@ -77,7 +77,7 @@ broken['glue\\palcs\\backgnd.pcx'] = bytes(1048577)
 archive(b/'too-large.mpq',broken)
 
 harness = b/'MenuImport74Test.java'
-harness.write_text(r'''package org.openbw.androidtest;
+harness.write_text(r'''package org.openscbw.android;
 import java.io.*;import java.nio.file.*;import java.util.*;import java.util.zip.*;import org.json.*;
 public class MenuImport74Test {
  static int checks;static void check(boolean value,String message){checks++;if(!value)throw new AssertionError(message);}
@@ -156,7 +156,7 @@ names = ['MissionBundle.java','InterfaceData.java','GameContent.java','CampaignD
 classes = b/'classes'
 subprocess.run(['javac','-cp',str(jar),'-d',str(classes),*[str(src/n) for n in names],str(harness)],check=True)
 result = subprocess.run(['java','-Xmx48m','-cp',str(classes)+':'+str(jar),
-                         'org.openbw.androidtest.MenuImport74Test',str(b)],capture_output=True,text=True)
+                         'org.openscbw.android.MenuImport74Test',str(b)],capture_output=True,text=True)
 print(result.stdout+result.stderr)
 result.check_returncode()
 report = {'version':'1.0.7','versionCode':77,'passed':True,'physicalAndroid':False,
@@ -167,7 +167,7 @@ report = {'version':'1.0.7','versionCode':77,'passed':True,'physicalAndroid':Fal
 # Finish the import -> sparse MPQ -> native decoder -> Java menu handoff.
 # The rendering harness must first be run with the caller's real core archives.
 menu = r/'build-native/menu76'
-if not (menu/'classes/org/openbw/androidtest/NativeArt.class').exists():
+if not (menu/'classes/org/openscbw/android/NativeArt.class').exists():
     raise RuntimeError('Run tests/run_menu_recovery.py with your classic core archives first.')
 decoded = b/'decoded'
 for name,data in without_unused_font.items():
@@ -178,7 +178,7 @@ for name,data in without_unused_font.items():
     subprocess.run([str(menu/'extract-interface'),str(b/'cache/interface.mpq'),name,str(target)],check=True)
     assert target.read_bytes()==data, name
 handoff = b/'MenuRestored74Test.java'
-handoff.write_text(r'''package org.openbw.androidtest;
+handoff.write_text(r'''package org.openscbw.android;
 import java.nio.file.*;import java.util.*;
 public class MenuRestored74Test{public static void main(String[]args)throws Exception{
  NativeBridge.root=Paths.get(args[0]);Path imported=Paths.get(args[1]);
@@ -200,7 +200,7 @@ public class MenuRestored74Test{public static void main(String[]args)throws Exce
 }}''')
 subprocess.run(['javac','-cp',str(menu/'classes'),'-d',str(menu/'classes'),str(handoff)],check=True)
 handoff_result=subprocess.run(['java','-Djava.awt.headless=true','-cp',str(menu/'classes'),
-    'org.openbw.androidtest.MenuRestored74Test',str(menu/'assets'),str(decoded)],capture_output=True,text=True,check=True)
+    'org.openscbw.android.MenuRestored74Test',str(menu/'assets'),str(decoded)],capture_output=True,text=True,check=True)
 print(handoff_result.stdout)
 report['menuHandoff']=handoff_result.stdout.strip()
 # Reproduce the tester's exact *asset availability*: palette present, no fonts.
@@ -210,7 +210,7 @@ for name in ['glue/palcs/backgnd.pcx', 'glue/palcs/tfont.pcx']:
     target=art_decoded/name;target.parent.mkdir(parents=True,exist_ok=True)
     subprocess.run([str(menu/'extract-interface'),str(b/'art-cache/interface.mpq'),name,str(target)],check=True)
 palette_handoff = b/'PaletteFallback75Test.java'
-palette_handoff.write_text(r'''package org.openbw.androidtest;
+palette_handoff.write_text(r'''package org.openscbw.android;
 import java.nio.file.*;
 public class PaletteFallback75Test {public static void main(String[]args)throws Exception {
  NativeBridge.root=Paths.get(args[0]);Path imported=Paths.get(args[1]);
@@ -231,7 +231,7 @@ public class PaletteFallback75Test {public static void main(String[]args)throws 
 }}''')
 subprocess.run(['javac','-cp',str(menu/'classes'),'-d',str(menu/'classes'),str(palette_handoff)],check=True)
 palette_result=subprocess.run(['java','-Djava.awt.headless=true','-cp',str(menu/'classes'),
- 'org.openbw.androidtest.PaletteFallback75Test',str(menu/'assets'),str(art_decoded)],capture_output=True,text=True,check=True)
+ 'org.openscbw.android.PaletteFallback75Test',str(menu/'assets'),str(art_decoded)],capture_output=True,text=True,check=True)
 print(palette_result.stdout)
 report['paletteOnlyHandoff']=palette_result.stdout.strip()
 if a.baseline_source:
@@ -241,14 +241,14 @@ if a.baseline_source:
             member=next(n for n in archive_zip.namelist() if n.endswith('/'+name))
             (old/name).write_bytes(archive_zip.read(member))
     baseline = old/'Baseline.java'
-    baseline.write_text(r'''package org.openbw.androidtest;import java.io.*;import java.util.*;
+    baseline.write_text(r'''package org.openscbw.android;import java.io.*;import java.util.*;
 public class Baseline{public static void main(String[]args)throws Exception{
  try{InterfaceData.validate(new File(args[0]));throw new AssertionError("Expected old validator to reject missing optional font");}
  catch(IOException expected){if(!expected.getMessage().contains("font set is incomplete"))throw expected;
   System.out.println("REPRODUCED 1.0.3: valid background and all menu fonts rejected because font50 is absent: "+expected.getMessage());}
 }}''')
     subprocess.run(['javac','-cp',str(jar),'-d',str(old/'classes'),str(old/'MissionBundle.java'),str(old/'CampaignCatalog.java'),str(old/'InterfaceData.java'),str(baseline)],check=True)
-    result = subprocess.run(['java','-cp',str(old/'classes')+':'+str(jar),'org.openbw.androidtest.Baseline',str(b/'installed/StarDroid-Interface.zip')],capture_output=True,text=True,check=True)
+    result = subprocess.run(['java','-cp',str(old/'classes')+':'+str(jar),'org.openscbw.android.Baseline',str(b/'installed/StarDroid-Interface.zip')],capture_output=True,text=True,check=True)
     print(result.stdout)
     report['baselineReproduction']=result.stdout.strip()
 (r/'validation/menu-import-v1.0.7.json').write_text(json.dumps(report,indent=2)+'\n')

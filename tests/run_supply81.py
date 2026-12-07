@@ -7,8 +7,8 @@ from pathlib import Path
 r=Path(__file__).resolve().parents[1]
 p=argparse.ArgumentParser(description=__doc__);p.add_argument('core_dir',type=Path);p.add_argument('starcraft_mpq',type=Path);p.add_argument('--skip-prepare',action='store_true');a=p.parse_args()
 if not a.skip_prepare:subprocess.run([sys.executable,str(r/'scripts/prepare_native.py')],cwd=r,check=True)
-files=['patches/native-supply81.patch','patches/native-controls80.patch','scripts/prepare_native.py','tests/build_native_host.py','native/runtime.cpp','native/save_state.h','native/generated/wasm_main.cpp','native/generated/wasm_backend.cpp','tests/native_controls80.cpp','tests/native_supply81.cpp','tests/run_supply81.py']
-if (r/'native/replay.h').exists():files.append('native/replay.h')
+files=['OpenSCBW_Core/patches/native-supply81.patch','OpenSCBW_Core/patches/native-controls80.patch','scripts/prepare_native.py','tests/build_native_host.py','OpenSCBW_Core/native/runtime.cpp','OpenSCBW_Core/native/save_state.h','OpenSCBW_Core/native/generated/wasm_main.cpp','OpenSCBW_Core/native/generated/wasm_backend.cpp','tests/native_controls80.cpp','tests/native_supply81.cpp','tests/run_supply81.py']
+if (r/'OpenSCBW_Core/native/replay.h').exists():files.append('OpenSCBW_Core/native/replay.h')
 def fingerprints():return {f:hashlib.sha256((r/f).read_bytes()).hexdigest() for f in files}
 before=fingerprints()
 subprocess.run([sys.executable,str(r/'tests/build_native_host.py'),'supply81','--fast','--skip-prepare'],cwd=r,check=True)

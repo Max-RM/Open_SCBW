@@ -1,4 +1,4 @@
-package org.openbw.androidtest;
+package org.openscbw.android;
 import java.util.*;import java.io.*;
 public class RoomMatchTest {
  static int checks;static void check(boolean b,String m){checks++;if(!b)throw new AssertionError(m);}
@@ -41,7 +41,7 @@ public class RoomMatchTest {
   Network mismatch=new Network(2,null,null);mismatch.games[0].connected(1,"Old version");
   String hello="{\"build\":"+(RoomProtocol.BUILD-1)+",\"name\":\"Old version\"}";
   mismatch.games[0].receive(1,RoomProtocol.pack(RoomProtocol.HELLO,0,0,0,hello.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
-  check(mismatch.games[0].closed&&mismatch.games[0].status.contains("same StarDroid version"),"Older simulation build joined room");
+  check(mismatch.games[0].closed&&mismatch.games[0].status.contains("same StarCraft version"),"Older simulation build joined room");
   for(int n=2;n<=8;n++){
    Network net=new Network(n,null,null);net.lobby();check(net.games[0].joined()==n,"device count");
    check(net.games[n-1].setup.heroMode&&net.games[n-1].setup.teamGame,"Hero Mode and Teams reach every guest");int hostTeam=net.games[0].setup.teams[0];

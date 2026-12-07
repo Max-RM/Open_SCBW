@@ -17,7 +17,7 @@ exe = root / 'build-native/host/native-revision56'
 
 def run(case):
     name, mode, args = case
-    game_map = root / ('app/src/main/assets/native/weave.scx' if mode == 'macro' else 'build-native/probe55/eight-starts.scx')
+    game_map = root / ('OpenSCBW_Android/app/src/main/assets/native/weave.scx' if mode == 'macro' else 'build-native/probe55/eight-starts.scx')
     result = subprocess.run([str(exe), str(data), str(game_map), mode, *map(str, args)],
                             cwd=root, capture_output=True, text=True)
     log = result.stdout + result.stderr
@@ -44,8 +44,8 @@ with ThreadPoolExecutor(max_workers=3) as pool:
 
 sources = [root / path for path in [
     'tests/native_revision56.cpp', 'tests/native_revision55.cpp', 'tests/create_room_map55.py',
-    'native/audio.h', 'native/runtime.cpp', 'native/multiplayer.h', 'native/save_state.h',
-    'patches/native-polish56.patch', 'scripts/prepare_native.py',
+    'OpenSCBW_Core/native/audio.h', 'OpenSCBW_Core/native/runtime.cpp', 'OpenSCBW_Core/native/multiplayer.h', 'OpenSCBW_Core/native/save_state.h',
+    'OpenSCBW_Core/patches/native-polish56.patch', 'scripts/prepare_native.py',
 ]] + [Path(__file__)]
 report = {'passed': True, 'physicalDevices': False, 'victoryCases': 48, 'cases': results,
           'limitations': 'Bounded deterministic scenarios, not every map or a complete campaign playthrough. Macro tests retain the human opponent to observe 60000 frames; the AI uses normal starting resources and costs.',

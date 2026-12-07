@@ -9,7 +9,7 @@ from pathlib import Path
 import hashlib,json,os,re,subprocess
 
 r=Path(__file__).resolve().parents[1]
-src=r/'app/src/main/java/org/openbw/androidtest'
+src=r/'OpenSCBW_Android/app/src/main/java/org/openscbw/android'
 b=r/'build-native/desktop-input11';b.mkdir(parents=True,exist_ok=True)
 jdk=r/'.tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64/bin'
 if (jdk/'javac').is_file():os.environ['PATH']=str(jdk)+os.pathsep+os.environ['PATH']
@@ -60,40 +60,40 @@ sources={
  public static MotionEvent obtain(long start,long end,int action,float x,float y,int flags){MotionEvent e=new MotionEvent(action,x,y,end);e.downTime=start;e.source=InputDevice.SOURCE_TOUCHSCREEN;return e;}public void recycle(){}
  public int getToolType(int i){return tool;}public int getActionMasked(){return action;}public int getAction(){return action;}public float getX(){return x;}public float getY(){return y;}public float getX(int i){return x;}public float getY(int i){return y;}public long getEventTime(){return time;}public long getDownTime(){return downTime;}public int getPointerCount(){return 1;}public int getSource(){return source;}public int getDeviceId(){return device;}public InputDevice getDevice(){return InputDevice.getDevice(device);}public int getButtonState(){return buttons;}public int getActionButton(){return actionButton;}public int getMetaState(){return meta;}public float getAxisValue(int axis){return axes.getOrDefault(axis,0f);}public boolean isFromSource(int s){return(source&s)==s;}}
 ''',
- 'org/openbw/androidtest/NativeBridge.java':'''package org.openbw.androidtest;import java.util.*;import android.graphics.*;class NativeBridge{
+ 'org/openscbw/android/NativeBridge.java':'''package org.openscbw.android;import java.util.*;import android.graphics.*;class NativeBridge{
  static final List<int[]>calls=new ArrayList<>();static int cursorX,cursorY,target,build,order,terrain,selected=1;static String card="";static boolean replay;static int frames,pause=1,framePause,frameCommandCount;static Runnable onFrame;
  static void command(int op,int a,int b,int c,int d){calls.add(new int[]{op,a,b,c,d,cursorX,cursorY});if(op==0){cursorX=a;cursorY=b;}if(op==6)pause=a;if(op==8)terrain=a;}
  static int value(int kind,int index){return kind==0?target:kind==9?build:kind==3?order:kind==1?selected:kind==14?terrain:0;}static String text(int kind){return card;}static void frame(Bitmap b,int n,double clock){frames++;framePause=pause;frameCommandCount=calls.size();if(onFrame!=null)onFrame.run();}
  static void clear(){calls.clear();}static int count(int op){int n=0;for(int[]c:calls)if(c[0]==op)n++;return n;}static int count(int op,int a,int b){int n=0;for(int[]c:calls)if(c[0]==op&&c[1]==a&&c[2]==b)n++;return n;}static int[]last(int op){for(int i=calls.size()-1;i>=0;i--)if(calls.get(i)[0]==op)return calls.get(i);throw new AssertionError("No native operation "+op);}}
 ''',
- 'org/openbw/androidtest/NativeHud.java':'''package org.openbw.androidtest;import java.util.*;import android.graphics.*;class NativeHud{
+ 'org/openscbw/android/NativeHud.java':'''package org.openscbw.android;import java.util.*;import android.graphics.*;class NativeHud{
  static final int WORLD_BOTTOM=376;int page,race,lookupCalls,lookupFrame;boolean gridHotkeys;String lookupCard;NativeArt.Font large=new NativeArt.Font(),small=new NativeArt.Font();Bitmap panel(int w,int h,boolean button,boolean enabled){return new Bitmap();}final Map<Integer,Hit>slots=new HashMap<>();final RectF minimap=new RectF(0,338,136,480);final Rect miniSource=new Rect(0,338,136,480);final List<Hit>hits=new ArrayList<>();
  static class Hit{RectF rect;int slot=-1;int unload=-1,cancel=-1,selectUnit=-1;boolean more,terrainToggle;String help;String[]fields;}
  Hit commandHitForSlot(int slot,String card,int type){lookupCalls++;lookupCard=card;lookupFrame=NativeBridge.frames;return slots.get(slot);}String hint(Hit h){return h.fields==null?h.help:h.fields[1];}Hit hit(float x,float y){for(Hit h:hits)if(h.rect.contains(x,y))return h;return null;}String requirement(String[]f){return "";}static int number(String[]f,int i,int d){return f!=null&&i<f.length?Integer.parseInt(f[i]):d;}}
 ''',
- 'org/openbw/androidtest/NativeArt.java':'''package org.openbw.androidtest;import android.graphics.*;class NativeArt{
+ 'org/openscbw/android/NativeArt.java':'''package org.openscbw.android;import android.graphics.*;class NativeArt{
  static final Paint PIXELS=new Paint();static String lastLabel="";static final java.util.List<String>labels=new java.util.ArrayList<>();static String clean(String s){return s==null?"":s.replaceAll("[\\\\x00-\\\\x1f]", "");}
  static class Font{boolean game;int height=16;int measure(String s){return clean(PortText.text(s)).length()*8;}void draw(Canvas c,String s,float x,float y,int width,int align,int color,int line){lastLabel=PortText.text(s);labels.add(lastLabel);}}
  static class Widget{int type,id,flags,x,y,w=180,h=28;String text="";RectF rect=new RectF();RectF hit(){return rect;}RectF rect(){return rect;}}
  static class Dialog{java.util.List<Widget>widgets=new java.util.ArrayList<>();Widget get(int id){for(Widget w:widgets)if(w.id==id)return w;return null;}}
  }
 ''',
- 'org/openbw/androidtest/NativeGlue.java':'''package org.openbw.androidtest;import java.util.*;import android.graphics.*;class NativeGlue{
+ 'org/openscbw/android/NativeGlue.java':'''package org.openscbw.android;import java.util.*;import android.graphics.*;class NativeGlue{
  static final int ENTER_MS=500;int hot;String name="glumain";boolean exiting,slide=true,visible=true;double elapsed=1000;NativeArt.Dialog layout=new NativeArt.Dialog();NativeArt.Font large=new NativeArt.Font(),dialogue=new NativeArt.Font(),small=new NativeArt.Font();
  float shift(NativeArt.Widget w){return 0;}boolean campaignChoice(int id){return name.equals("glucmpgn")&&(id==6||id==7||id==8);}boolean labelVisible(int id){return visible;}Bitmap panel(int w,int h,boolean button){return new Bitmap();}
  void label(Canvas c,int id,String override,boolean enabled){labelCaption(c,id,MenuLabels.forWidget(name,id,layout.get(id),override),enabled);}void labelCaption(Canvas c,int id,String shown,boolean enabled){NativeArt.lastLabel=enabled?shown:NativeArt.clean(shown);}}
 ''',
- 'org/openbw/androidtest/CommandHint.java':'package org.openbw.androidtest;class CommandHint{static String describe(String[]f,String requirement){return f[1];}}',
+ 'org/openscbw/android/CommandHint.java':'package org.openscbw.android;class CommandHint{static String describe(String[]f,String requirement){return f[1];}}',
 }
 
 # The integration fixture below is deliberately bounded to event routing and
 # action recording. Rendering, OS device delivery and native game results are
 # covered by separate suites and must not be inferred from these host checks.
 surface=(src/'NativeSurface.java').read_text()
-sources['org/openbw/androidtest/NativeArt.java']=sources['org/openbw/androidtest/NativeArt.java'].rsplit('}',1)[0]+method((src/'NativeArt.java').read_text(),'setSmoothGraphics')+'}'
+sources['org/openscbw/android/NativeArt.java']=sources['org/openscbw/android/NativeArt.java'].rsplit('}',1)[0]+method((src/'NativeArt.java').read_text(),'setSmoothGraphics')+'}'
 results=(src/'NativeResults.java').read_text()
-sources['org/openbw/androidtest/NativeResults.java']='package org.openbw.androidtest;import java.util.*;class NativeResults{NativeArt.Dialog layout=new NativeArt.Dialog();final MenuHotkeys menuHotkeys=new MenuHotkeys();final Map<Integer,String>buttonCaptions=new HashMap<>();'+''.join(method(results,n)for n in ['fit','prepareButtonCaptions','buttonCaption'])+'}'
-sources['org/openbw/androidtest/NativeHud.java']=sources['org/openbw/androidtest/NativeHud.java'].rsplit('}',1)[0]+method((src/'NativeHud.java').read_text(),'terrainHit')+'}'
+sources['org/openscbw/android/NativeResults.java']='package org.openscbw.android;import java.util.*;class NativeResults{NativeArt.Dialog layout=new NativeArt.Dialog();final MenuHotkeys menuHotkeys=new MenuHotkeys();final Map<Integer,String>buttonCaptions=new HashMap<>();'+''.join(method(results,n)for n in ['fit','prepareButtonCaptions','buttonCaption'])+'}'
+sources['org/openscbw/android/NativeHud.java']=sources['org/openscbw/android/NativeHud.java'].rsplit('}',1)[0]+method((src/'NativeHud.java').read_text(),'terrainHit')+'}'
 names=['loadGraphicsSettings','physicalScale','lx','ly','onTouchEvent','onKeyUp','onKeyDown','onHoverEvent','onGenericMotionEvent','touch','setListOffset','placeBuilding','placementButtonAt','blockPlacementTouch','cameraBottom','panCamera','aim','mini','handleGamepadMotion','handleGamepadKey','gamepadDirection','activateGamepad','gamepadActionHeld','gamepadButton','gamepadWorld','gamepadClick','gamepadTouch','resetGamepadDrag','resetGamepad','advanceGamepad']
 names+=['resetDesktopInput','resetGamepadInput','resetDesktop','syncDesktopModifiers','handleDesktopMotion','desktopMotion','desktopCursor','desktopPrimary','desktopSecondary','activateDesktopHud','desktopTouch','desktopWheel','handleDesktopKey','desktopKey','advanceDesktop','desktopGridCommand','changeDesktop','openDesktopSettings','desktopSettingsBack','openGamepadSettings','desktopMenuCommand','add','addMenuButton','queueMenuButton','queueMenuButtonVisual','flushMenuButtons','menuButton','menuActionButton','originalMenuButton','replayMenuAction','glueButton','button','uiLine','fallbackMenu']
 names+=['option','navigationOption','toggle','radio','setWideMode','controlGroupScale','controlGroupRows','redButton','redNavigationButton','redBorder','menuColor','menuHot']
@@ -106,7 +106,7 @@ policy_sites=[
  'redButton(c,"Speed: "']
 for site in policy_sites:assert site in custom, 'Custom in-place policy changed: '+site
 assert 'player,false,' in lobby and 'MatchSetup.RACES[setup.races[i]],false,' in lobby, 'Lobby slot/race queue regained navigation shortcuts'
-harness=r'''package org.openbw.androidtest;
+harness=r'''package org.openscbw.android;
 import android.view.*;import android.graphics.*;import java.util.*;
 class SurfaceBase{public boolean onTouchEvent(MotionEvent e){return false;}public boolean onHoverEvent(MotionEvent e){return false;}public boolean onGenericMotionEvent(MotionEvent e){return false;}public boolean onKeyDown(int key,KeyEvent e){return false;}public boolean onKeyUp(int key,KeyEvent e){return false;}}
 public class DesktopInput11Test extends SurfaceBase{
@@ -163,9 +163,9 @@ def finish():
  real=[src/n for n in ['DesktopControls.java','DesktopSettings.java','CommandHover.java','CameraPan.java','GamepadControls.java','MenuLabels.java','MenuHotkeys.java','PortText.java']]
  jar=r/'build-native/json-20240303.jar'
  subprocess.run(['javac','-encoding','UTF-8','-cp',str(jar),'-d',str(b/'classes'),*[str(b/n)for n in sources],*map(str,real)],check=True)
- call=subprocess.run(['java','-cp',str(b/'classes')+os.pathsep+str(jar),'org.openbw.androidtest.DesktopInput11Test'],cwd=r,capture_output=True,text=True)
+ call=subprocess.run(['java','-cp',str(b/'classes')+os.pathsep+str(jar),'org.openscbw.android.DesktopInput11Test'],cwd=r,capture_output=True,text=True)
  print(call.stdout+call.stderr,end='');call.check_returncode()
- files=[src/'NativeSurface.java',src/'MainActivity.java',src/'NativeResults.java',src/'NativeHud.java',r/'app/src/main/assets/native/ui-languages.tsv',*real,Path(__file__)]
+ files=[src/'NativeSurface.java',src/'MainActivity.java',src/'NativeResults.java',src/'NativeHud.java',r/'OpenSCBW_Android/app/src/main/assets/native/ui-languages.tsv',*real,Path(__file__)]
  (r/'validation/desktop-input11.json').write_text(json.dumps({'passed':True,'physicalAndroid':False,'nativeEngine':False,'scope':'Production Java physical mouse and keyboard event routing with recorded native calls; Android event-delivery and native simulation are not emulated','methods':names,'activityMethods':activity_names,'navigationPolicySites':len(policy_sites)+2,'output':call.stdout.strip(),'sourceSha256':{str(f.relative_to(r)):hashlib.sha256(f.read_bytes()).hexdigest()for f in files}},indent=2)+'\n')
 
 harness+=r'''
@@ -486,10 +486,10 @@ harness+=r'''
  public static void main(String[]args){InputDevice.devices.put(1,new InputDevice(InputDevice.SOURCE_KEYBOARD));InputDevice.devices.put(2,new InputDevice(InputDevice.SOURCE_MOUSE));InputDevice.devices.put(3,new InputDevice(InputDevice.SOURCE_GAMEPAD|InputDevice.SOURCE_JOYSTICK));run("community display controls",DesktopInput11Test::communityOptionsChecks);run("touch regression",DesktopInput11Test::touchRegression);run("gamepad regression",DesktopInput11Test::gamepadRegression);run("typing",DesktopInput11Test::typingRegression);run("mouse world",DesktopInput11Test::worldMouseChecks);run("HUD and menus",DesktopInput11Test::hudMenuChecks);run("terrain toggle input",DesktopInput11Test::terrainToggleChecks);run("navigation",DesktopInput11Test::navigationChecks);run("keyboard",DesktopInput11Test::keyboardChecks);run("lifecycle",DesktopInput11Test::lifecycleChecks);run("Activity routing",DesktopInput11Test::activityChecks);run("input transitions",DesktopInput11Test::transitionChecks);run("grid hotkeys",DesktopInput11Test::gridChecks);run("desktop options",DesktopInput11Test::optionChecks);run("settings persistence and access",DesktopInput11Test::settingsChecks);run("menu mnemonic routing",DesktopInput11Test::menuMnemonicChecks);run("menu label binding",DesktopInput11Test::menuLabelBindingChecks);run("briefing Replay hotkey",DesktopInput11Test::briefingReplayChecks);run("menu batching and replay routing",DesktopInput11Test::menuBatchChecks);run("navigation-only menu shortcuts",DesktopInput11Test::menuActionPolicyChecks);if(failures>0)throw new AssertionError(failures+" groups failed after "+checks+" checks");System.out.println("PASS "+checks+" production Java routing checks");}
 }
 '''
-sources['org/openbw/androidtest/DesktopInput11Test.java']=harness
+sources['org/openscbw/android/DesktopInput11Test.java']=harness
 activity=(src/'MainActivity.java').read_text()
 activity_names=['dispatchGenericMotionEvent','dispatchKeyEvent','resetPhysicalInput','onWindowFocusChanged','onInputDeviceRemoved']
-sources['org/openbw/androidtest/DesktopActivity11.java']='''package org.openbw.androidtest;
+sources['org/openscbw/android/DesktopActivity11.java']='''package org.openscbw.android;
 class BaseActivity11{int fallbacks;public boolean dispatchKeyEvent(android.view.KeyEvent e){fallbacks++;return false;}public boolean dispatchGenericMotionEvent(android.view.MotionEvent e){fallbacks++;return false;}public void onWindowFocusChanged(boolean focus){}public void onInputDeviceRemoved(int id){}}
 class DesktopActivity11 extends BaseActivity11{DesktopInput11Test game;boolean optionsVisible;int fullscreens;void fullscreen(){fullscreens++;}
 '''+ '\n'.join(method(activity,n)for n in activity_names)+'\n}\n'

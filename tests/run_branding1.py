@@ -5,13 +5,13 @@ import hashlib, json, re, shutil, subprocess, sys
 
 r = Path(__file__).resolve().parents[1]
 b = r/'build-native/branding1'
-src = r/'app/src/main/java/org/openbw/androidtest'
+src = r/'OpenSCBW_Android/app/src/main/java/org/openscbw/android'
 b.mkdir(parents=True, exist_ok=True)
 fixtures = b/'fixtures'
 shutil.rmtree(fixtures, ignore_errors=True)
 fixtures.mkdir()
 harness = b/'Branding1Test.java'
-harness.write_text(r'''package org.openbw.androidtest;
+harness.write_text(r'''package org.openscbw.android;
 import java.io.*;import java.nio.file.*;import java.util.*;import java.util.zip.*;import org.json.*;
 public class Branding1Test {
  static int checks;static void check(boolean v,String s){checks++;if(!v)throw new AssertionError(s);}
@@ -70,24 +70,26 @@ cmd = ['java','-jar',str(r/'.tools/ecj.jar'),'-source','1.8','-target','1.8','-p
 p = subprocess.run(cmd,capture_output=True,text=True);print(p.stdout+p.stderr);p.check_returncode()
 nearby = (src/'NativeNearby.java').read_text()
 pattern = re.search(r'ssid.matches\("([^"]+)"\)',nearby).group(1)
-p = subprocess.run(['java','-cp',str(b/'classes')+':'+str(jar),'org.openbw.androidtest.Branding1Test',
+p = subprocess.run(['java','-cp',str(b/'classes')+':'+str(jar),'org.openscbw.android.Branding1Test',
                     str(fixtures),str(Path(sys.argv[1])),pattern],capture_output=True,text=True)
 print(p.stdout+p.stderr);p.check_returncode()
 assert 'DIRECT-SD-StarDroid-' in nearby
 assert 'OpenBW pairing code' in (src/'LocalTransport.java').read_text()
 main = (src/'MainActivity.java').read_text()
-assert 'StarDroid · ' in main and 'StarDroid " + BuildConfig.VERSION_NAME' in main
-assert 'Put together by ToadWarrior.' in main and 'OpenBW contributors; heiner/openbw.' in main
-assert "rootProject.name = 'StarDroid'" in (r/'settings.gradle').read_text()
-assert "versionCode 65; versionName '1.0'" in (r/'app/build.gradle').read_text()
-assert "applicationId 'org.openbw.androidtest'" in (r/'app/build.gradle').read_text()
+assert 'StarCraft · ' in main and 'StarCraft " + BuildConfig.VERSION_NAME' in main
+attribution = (r/'OpenSCBW_Android/app/src/main/assets/ATTRIBUTION.txt').read_text(encoding='utf-8')
+assert 'kinopiowarrior/StarDroid' in attribution and 'OpenBW' in attribution and 'Max-RM' in attribution
+assert 'ATTRIBUTION.txt' in main and 'attribution()' in main
+assert "rootProject.name = 'StarCraft'" in (r/'OpenSCBW_Android/settings.gradle').read_text()
+assert "versionCode 90; versionName '1.3.0'" in (r/'OpenSCBW_Android/app/build.gradle').read_text()
+assert "applicationId 'org.openscbw.android'" in (r/'OpenSCBW_Android/app/build.gradle').read_text()
 allowed = {'NativeNearby.java','LocalTransport.java','MainActivity.java','ProjectFiles.java'}
 for f in src.glob('*.java'):
     if 'OpenBW' in f.read_text(): assert f.name in allowed, f.name
 checked = files+[src/n for n in ['MainActivity.java','NativeSurface.java','MissionBundle.java','GameContent.java',
            'NativeNearby.java','LocalTransport.java','NativeAudio.java','NativePortrait.java']]
-checked += [r/n for n in ['settings.gradle','app/build.gradle','app/src/main/AndroidManifest.xml',
-           'app/src/main/res/values/styles.xml','scripts/build_nearby.py','scripts/build_hero_report.py']]+[Path(__file__)]
+checked += [r/n for n in ['OpenSCBW_Android/settings.gradle','OpenSCBW_Android/app/build.gradle','OpenSCBW_Android/app/src/main/AndroidManifest.xml',
+           'OpenSCBW_Android/app/src/main/res/values/styles.xml','scripts/build_nearby.py','scripts/build_hero_report.py']]+[Path(__file__)]
 (r/'validation/branding-v1.0.json').write_text(json.dumps({'passed':True,'physicalAndroid':False,
-    'output':p.stdout.strip(),'version':'1.0','displayName':'StarDroid','applicationIdentityRetained':True,
+    'output':p.stdout.strip(),'version':'1.0','displayName':'StarCraft','applicationIdentityRetained':True,
     'sourceSha256':{str(f.relative_to(r)):hashlib.sha256(f.read_bytes()).hexdigest()for f in checked}},indent=2)+'\n')

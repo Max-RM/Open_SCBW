@@ -5,7 +5,7 @@ import argparse, hashlib, json, struct, subprocess, tempfile
 
 root = Path(__file__).resolve().parents[1]
 p = argparse.ArgumentParser(); p.add_argument('data_dir',type=Path); args = p.parse_args()
-source = root/'app/src/main/java/org/openbw/androidtest'
+source = root/'OpenSCBW_Android/app/src/main/java/org/openscbw/android'
 names = ['MissionBundle.java','CampaignCatalog.java','InterfaceData.java','NativeData.java','NearbyProtocol.java']
 jar = root/'build-native/json-20240303.jar'
 extract = root/'build-native/reign79/extract'
@@ -14,7 +14,7 @@ compared = []
 with tempfile.TemporaryDirectory(prefix='stardroid-replay-assets81-') as tmp:
     work = Path(tmp)
     subprocess.run(['javac','-encoding','UTF-8','-cp',str(jar),'-d',str(work/'classes'),*[str(source/n) for n in names],str(test)],check=True)
-    run = subprocess.run(['java','-cp',str(work/'classes')+':'+str(jar),'org.openbw.androidtest.ReplayAssets81Test',str(args.data_dir.resolve()),str(work/'output')],capture_output=True,text=True)
+    run = subprocess.run(['java','-cp',str(work/'classes')+':'+str(jar),'org.openscbw.android.ReplayAssets81Test',str(args.data_dir.resolve()),str(work/'output')],capture_output=True,text=True)
     print(run.stdout+run.stderr,end='');run.check_returncode()
     for game in ['StarCraft','BroodWar']:
         archive=args.data_dir/(game+'.mpq');compact=work/'output'/game/'interface.mpq'

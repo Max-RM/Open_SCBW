@@ -5,7 +5,7 @@ Uses caller-owned artwork with an AWT Canvas shim; no device or game assets bund
 """
 from pathlib import Path
 import argparse, ast, hashlib, json, re, subprocess
-r=Path(__file__).resolve().parents[1];src=r/'app/src/main/java/org/openbw/androidtest'
+r=Path(__file__).resolve().parents[1];src=r/'OpenSCBW_Android/app/src/main/java/org/openscbw/android'
 p=argparse.ArgumentParser(description=__doc__);p.add_argument('core',type=Path)
 p.add_argument('--starcraft',type=Path,required=True);p.add_argument('--extract',type=Path,default=r/'build-native/reign79/extract');a=p.parse_args()
 b=r/'build-native/campaign81';b.mkdir(parents=True,exist_ok=True);assets=b/'assets'
@@ -28,7 +28,7 @@ old=ast.parse((r/'tests/run_menu_recovery.py').read_text());active=False
 for node in old.body:
  if isinstance(node,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='tree' for t in node.targets):active=True
  if active:
-  if isinstance(node,ast.Assign) and any(isinstance(t,ast.Subscript) and isinstance(t.slice,ast.Constant) and t.slice.value=='org/openbw/androidtest/MenuRecoveryTest.java' for t in node.targets):break
+  if isinstance(node,ast.Assign) and any(isinstance(t,ast.Subscript) and isinstance(t.slice,ast.Constant) and t.slice.value=='org/openscbw/android/MenuRecoveryTest.java' for t in node.targets):break
   exec(compile(ast.Module(body=[node],type_ignores=[]),'<art shim>','exec'))
 sources['android/graphics/Color.java']=sources['android/graphics/Color.java'].replace('public class Color{','public class Color{public static final int BLACK=0xff000000;')
 sources['android/graphics/RectF.java']=sources['android/graphics/RectF.java'].replace('public RectF(float', 'public RectF(){this(0,0,0,0);}public void set(float l,float t,float r,float b){left=l;top=t;right=r;bottom=b;}public boolean intersect(RectF r){float l=Math.max(left,r.left),t=Math.max(top,r.top),rr=Math.min(right,r.right),b=Math.min(bottom,r.bottom);if(l>=rr||t>=b)return false;set(l,t,rr,b);return true;}public RectF(float')
@@ -37,7 +37,7 @@ sources['android/graphics/Canvas.java']=sources['android/graphics/Canvas.java'].
  public void drawCircle(float x,float y,float radius,Paint p){g.setColor(new java.awt.Color(p.color,true));g.setStroke(new BasicStroke(p.strokeWidth));Ellipse2D.Float shape=new Ellipse2D.Float(x-radius,y-radius,radius*2,radius*2);if(p.style==Paint.Style.STROKE)g.draw(shape);else g.fill(shape);}
  public void drawLine(float x,float y,float xx,float yy,Paint p){g.setColor(new java.awt.Color(p.color,true));g.setStroke(new BasicStroke(p.strokeWidth));g.draw(new Line2D.Float(x,y,xx,yy));}
  public void drawRect(''')
-sources['org/openbw/androidtest/NativeBridge.java']=sources['org/openbw/androidtest/NativeBridge.java'].replace('static Path root;', 'static int outcome;static int value(int a,int b){return outcome;}static void sound(byte[] b,int c,boolean d){}static Path root;')
+sources['org/openscbw/android/NativeBridge.java']=sources['org/openscbw/android/NativeBridge.java'].replace('static Path root;', 'static int outcome;static int value(int a,int b){return outcome;}static void sound(byte[] b,int c,boolean d){}static Path root;')
 text=(src/'NativeSurface.java').read_text()
 def method(name):
  m=re.search(r'^  private (?:void|float|boolean|String) '+name+r'\(',text,re.M);assert m,name
@@ -56,7 +56,7 @@ assert 'campaignProfile = campaignProgress.playerId(selectedProfile);' in text
 assert 'info.put("campaignProfile",campaignProfile)' in text
 assert text.index('campaignProfile=campaignProgress.savedOwner(info);')>text.index('NativeBridge.restoreState(saved.state);')
 assert 'recordCampaignCompletion(lastOutcome);' in text
-sources['org/openbw/androidtest/Campaign81Test.java']='''package org.openbw.androidtest;
+sources['org/openscbw/android/Campaign81Test.java']='''package org.openscbw.android;
 import android.graphics.*;import java.util.*;import java.nio.file.*;import javax.imageio.ImageIO;import org.json.*;
 public class Campaign81Test {
  static int checks;static void check(boolean b,String why){checks++;if(!b)throw new AssertionError(why);}
@@ -140,7 +140,7 @@ for name,value in sources.items():
 real=[src/(name+'.java') for name in ['CampaignProgress','CampaignCatalog','NativeArt','NativeGlue','NativeResults','ClassicFontCipher','GameLanguage','PortText','MenuLabels']]
 jar=r/'build-native/json-20240303.jar'
 subprocess.run(['javac','-cp',str(jar),'-d',str(b/'classes'),*[str(b/name) for name in sources],*map(str,real)],check=True)
-q=subprocess.run(['java','-Djava.awt.headless=true','-cp',str(b/'classes')+':'+str(jar),'org.openbw.androidtest.Campaign81Test',str(assets),str(b)],capture_output=True,text=True);print(q.stdout+q.stderr,end='');q.check_returncode()
+q=subprocess.run(['java','-Djava.awt.headless=true','-cp',str(b/'classes')+':'+str(jar),'org.openscbw.android.Campaign81Test',str(assets),str(b)],capture_output=True,text=True);print(q.stdout+q.stderr,end='');q.check_returncode()
 files=real+[src/'NativeSurface.java',Path(__file__)]
 report=dict(passed=True,physicalAndroid=False,checks=q.stdout.strip(),sourceSha256={str(f.relative_to(r)):hashlib.sha256(f.read_bytes()).hexdigest() for f in files},screenshots=['build-native/campaign81/mission-history.png'],completionHistoryBackfilled=False,saveOwnership='Immutable Player ID; legacy name only while the original ID still exists',scrollTargetWidth=36,arrowTargetHeight=32,missionActionWidth=164,missionActionHeight=34)
 (r/'validation/campaign-progress-v81.json').write_text(json.dumps(report,indent=2)+'\n')

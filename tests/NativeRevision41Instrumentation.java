@@ -1,4 +1,4 @@
-package org.openbw.androidtest;
+package org.openscbw.android;
 
 import android.app.Instrumentation;
 import android.graphics.*;
@@ -37,9 +37,9 @@ public final class NativeRevision41Instrumentation extends Instrumentation {
     try {
       input=new File(args.getString("dataDir"));output=new File(getTargetContext().getExternalFilesDir(null),"native-revision41");output.mkdirs();
       String[] core={"StarDat.mpq","BrooDat.mpq","patch_rt.mpq"};for(int i=0;i<3;i++)NativeBridge.open(i,new File(input,core[i]).getPath());
-      map=new File(output,"weave.scx");try(InputStream in=getTargetContext().getAssets().open("native/weave.scx")){Files.copy(in,map.toPath(),StandardCopyOption.REPLACE_EXISTING);}
-      art=new NativeArt();commands=new JSONObject(new String(NativeData.read(getTargetContext().getAssets().open("native/commands.json"),262144),"UTF-8"));
-      report.put("version",getTargetContext().getPackageManager().getPackageInfo("org.openbw.androidtest",0).versionName);
+      map=new File(output,"weave.scx");try(InputStream in=getTargetContext().getAssets().open(\"OpenSCBW_Core/native/weave.scx")){Files.copy(in,map.toPath(),StandardCopyOption.REPLACE_EXISTING);}
+      art=new NativeArt();commands=new JSONObject(new String(NativeData.read(getTargetContext().getAssets().open(\"OpenSCBW_Core/native/commands.json"),262144),"UTF-8"));
+      report.put("version",getTargetContext().getPackageManager().getPackageInfo("org.openscbw.android",0).versionName);
       report.put("apkSha256",hash(new File(getTargetContext().getApplicationInfo().sourceDir)));
       JSONObject libs=new JSONObject();for(String name:new String[]{"libopenbw.so","libsmacker.so"})libs.put(name,hash(new File(getTargetContext().getApplicationInfo().nativeLibraryDir,name)));report.put("nativeLibraries",libs);
       fixture("ghost-unresearched",2);

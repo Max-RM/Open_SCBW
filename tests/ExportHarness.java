@@ -4,7 +4,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.List;
-import org.openbw.androidtest.MissionBundle;
+import org.openscbw.android.MissionBundle;
 
 public class ExportHarness {
     public static void main(String[] args) throws Exception {

@@ -1,4 +1,4 @@
-package org.openbw.androidtest;
+package org.openscbw.android;
 
 import android.os.*;
 import android.graphics.*;
@@ -28,7 +28,7 @@ public final class NativeCampaignInstrumentation extends NativeInstrumentation {
     Bundle result=new Bundle();
     try {
       output=new File(getTargetContext().getExternalFilesDir(null),"native-campaign-world");output.mkdirs();
-      recordPackageHashes();report.put("version",getTargetContext().getPackageManager().getPackageInfo("org.openbw.androidtest",0).versionName).put("originalCoreAssets",true).put("fullPlaythrough",false);
+      recordPackageHashes();report.put("version",getTargetContext().getPackageManager().getPackageInfo("org.openscbw.android",0).versionName).put("originalCoreAssets",true).put("fullPlaythrough",false);
       openCore(args.getString("dataDir"));
       File root=new File(getTargetContext().getFilesDir(),"campaign-world-validation");root.mkdirs();
       NativeSaves store=new NativeSaves(root);
@@ -41,7 +41,7 @@ public final class NativeCampaignInstrumentation extends NativeInstrumentation {
         }
         report.put("survivesProcessRestart",true);
       } else {
-        JSONArray catalog=new JSONArray(new String(NativeData.read(getTargetContext().getAssets().open("native/missions.json"),131072),"UTF-8"));
+        JSONArray catalog=new JSONArray(new String(NativeData.read(getTargetContext().getAssets().open(\"OpenSCBW_Core/native/missions.json"),131072),"UTF-8"));
         JSONArray checked=new JSONArray();
         for(String id:new String[]{"zerg04","expzerg05"}) {
           JSONObject mission=null;for(int i=0;i<catalog.length();i++)if(catalog.getJSONObject(i).getString("id").equals(id))mission=catalog.getJSONObject(i);

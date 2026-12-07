@@ -15,7 +15,7 @@ assert 'Verified using v2 scheme (APK Signature Scheme v2): true' in cert
 expected='40e172ca11ff8be42888388f51b94ffb824382dce5235c5f1bd5683b4bb8876e'
 assert 'certificate SHA-256 digest: '+expected in cert
 badging=run(tools/'android-15/aapt2','dump','badging',apk)
-assert "package: name='org.openbw.androidtest' versionCode='76' versionName='1.0.6'" in badging
+assert "package: name='org.openscbw.android' versionCode='76' versionName='1.0.6'" in badging
 assert "minSdkVersion:'26'" in badging and "targetSdkVersion:'35'" in badging
 run(tools/'android-15/zipalign','-c','-P','16','4',apk)
 unchanged=[]
@@ -23,18 +23,18 @@ with zipfile.ZipFile(a.baseline_source) as source,zipfile.ZipFile(apk) as built:
     prefix=source.namelist()[0].split('/')[0]+'/'
     for name in built.namelist():
         if name.startswith('lib/'):
-            original=prefix+'native-libs/'+name[len('lib/'):]
+            original=prefix+'OpenSCBW_Android/native-libs/'+name[len('lib/'):]
         elif name.startswith(('assets/native/','assets/missions/')):
-            original=prefix+'app/src/main/'+name
+            original=prefix+'OpenSCBW_Android/app/src/main/'+name
         elif name.startswith('assets/libsmacker-'):
-            original=prefix+'vendor/libsmacker/'+name[len('assets/libsmacker-'):]
+            original=prefix+'OpenSCBW_Core/vendor/libsmacker/'+name[len('assets/libsmacker-'):]
         else:
             continue
         assert built.read(name)==source.read(original),name
         unchanged.append(name)
     assert len([n for n in unchanged if n.startswith('lib/')])==4
     assert not any(n.lower().endswith(('.mpq','.p12','.jks','.keystore')) for n in built.namelist())
-lint=(r/'app/build/reports/lint-results-release.txt').read_text()
+lint=(r/'OpenSCBW_Android/app/build/reports/lint-results-release.txt').read_text()
 assert re.search(r'0 errors, \d+ warnings',lint)
 report={'passed':True,'version':'1.0.6','versionCode':76,'physicalAndroid':False,
         'apkSha256':hashlib.sha256(apk.read_bytes()).hexdigest(),'apkBytes':apk.stat().st_size,

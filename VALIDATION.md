@@ -28,7 +28,7 @@ Use the published 1.9.10 source ZIP and its matching prepared tree, the pinned J
 ```sh
 python3 tests/run_map_archive1911.py --output /external/map-archive1911 --json-jar /external/json.jar --baseline-root /external/normal1910
 python3 tests/run_map_original1911.py --baseline-root /external/normal1910 --baseline-source /external/StarDroid-1.9.10-source.zip --maps /external/original-poker-maps --json-jar /external/json.jar --output /external/map-original1911
-python3 tests/run_network_map1911.py --java-home .tools/jdk-17.0.21+9 --json-jar /external/json.jar --output /external/network-map1911 --map '/external/original-poker-maps/[EUD]Poker Defense 7.1.4.scx' --map '/external/original-poker-maps/[EUD]Poker Defense 7.1.7.scx' --map '/external/original-poker-maps/[EUD]PokerDefense7SOLO.scx' --map app/src/main/assets/native/weave.scx
+python3 tests/run_network_map1911.py --java-home .tools/jdk-17.0.21+9 --json-jar /external/json.jar --output /external/network-map1911 --map '/external/original-poker-maps/[EUD]Poker Defense 7.1.4.scx' --map '/external/original-poker-maps/[EUD]Poker Defense 7.1.7.scx' --map '/external/original-poker-maps/[EUD]PokerDefense7SOLO.scx' --map OpenSCBW_Android/app/src/main/assets/native/weave.scx
 python3 tests/run_normal1911_review.py --baseline-source /external/StarDroid-1.9.10-source.zip
 ```
 

@@ -4,7 +4,7 @@ from pathlib import Path
 import hashlib, json, subprocess, re
 r = Path(__file__).resolve().parents[1]
 b = r/'build-native/crash67'
-src = r/'app/src/main/java/org/openbw/androidtest'
+src = r/'OpenSCBW_Android/app/src/main/java/org/openscbw/android'
 stubs = {
 'android/annotation/TargetApi.java': 'package android.annotation; public @interface TargetApi {int value();}',
 'android/os/Build.java': 'package android.os; public class Build {public static class VERSION {public static int SDK_INT=30;}}',
@@ -14,7 +14,7 @@ stubs = {
  public static final String ACTIVITY_SERVICE="activity"; public final File dir;
  public Context(File d){dir=d;dir.mkdirs();}public File getFilesDir(){return dir;}
  public Object getSystemService(String n){return android.app.ActivityManager.manager;}
- public String getPackageName(){return "org.openbw.androidtest";}}
+ public String getPackageName(){return "org.openscbw.android";}}
 ''',
 'android/util/AtomicFile.java': '''package android.util;import java.io.*;import java.nio.file.*;
  public class AtomicFile {private final File f; public AtomicFile(File f){this.f=f;}
@@ -31,14 +31,14 @@ stubs = {
  public static ActivityManager manager=new ActivityManager();public boolean fail;
  public List<ApplicationExitInfo> history=new ArrayList<>();
  public List<ApplicationExitInfo> getHistoricalProcessExitReasons(String p,int pid,int max){
- if(!p.equals("org.openbw.androidtest")||pid!=0||max!=8)throw new AssertionError("Wrong exit query scope");
+ if(!p.equals("org.openscbw.android")||pid!=0||max!=8)throw new AssertionError("Wrong exit query scope");
  if(fail)throw new SecurityException("Unavailable");return history;}
  public static class RunningAppProcessInfo{public static final int IMPORTANCE_FOREGROUND=100;}
  public static class MemoryInfo{public long availMem=1000000000L,totalMem=4000000000L;public boolean lowMemory;}
  public void getMemoryInfo(MemoryInfo i){}}
 ''',
-'org/openbw/androidtest/BuildConfig.java': 'package org.openbw.androidtest; public class BuildConfig {public static final String VERSION_NAME="1.0";public static final int VERSION_CODE=67;}',
-'org/openbw/androidtest/AppDiagnosticsTest.java': '''package org.openbw.androidtest;
+'org/openscbw/android/BuildConfig.java': 'package org.openscbw.android; public class BuildConfig {public static final String VERSION_NAME="1.0";public static final int VERSION_CODE=67;}',
+'org/openscbw/android/AppDiagnosticsTest.java': '''package org.openscbw.android;
 import android.content.Context;import android.app.*;import android.os.Build;import java.io.File;
 public class AppDiagnosticsTest {
  static int checks;static void check(boolean b,String message){checks++;if(!b)throw new AssertionError(message);}
@@ -92,7 +92,7 @@ production=[src/'AppDiagnostics.java',src/'ExitReport.java',src/'NativeCrashTrac
 subprocess.run(['java','-jar',str(r/'.tools/ecj.jar'),'-source','1.8','-target','1.8','-proc:none','-nowarn','-d',str(b/'classes'),*map(str,production+paths+[r/'tests/ExitReportTest.java',r/'tests/NativeCrashTraceTest.java'])],check=True)
 outputs=[]
 for name,args in [('ExitReportTest',[]),('NativeCrashTraceTest',[]),('AppDiagnosticsTest',['write',str(b/'private')]),('AppDiagnosticsTest',['read',str(b/'private')])]:
- p=subprocess.run(['java','-cp',str(b/'classes'),'org.openbw.androidtest.'+name,*args],capture_output=True,text=True,check=True)
+ p=subprocess.run(['java','-cp',str(b/'classes'),'org.openscbw.android.'+name,*args],capture_output=True,text=True,check=True)
  print(p.stdout.strip());outputs.append(p.stdout.strip())
 files=production+[r/'tests/ExitReportTest.java',r/'tests/NativeCrashTraceTest.java',Path(__file__),src/'MainActivity.java',src/'NativeSurface.java']
 report={'passed':True,'version':'1.0','versionCode':67,'physicalDeviceTested':False,'output':outputs,

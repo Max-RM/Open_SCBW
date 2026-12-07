@@ -4,8 +4,8 @@ from pathlib import Path
 import ast,subprocess,json,hashlib,struct,sys
 r=Path(__file__).resolve().parents[1];b=r/'build-native/ui54';assets=b/'assets';b.mkdir(parents=True,exist_ok=True)
 data=Path(sys.argv[1]);extract=b/'extract-interface'
-subprocess.run(['g++','-std=c++17','-O0','-I'+str(r/'native-engine'),str(r/'tests/extract_interface46.cpp'),'-o',str(extract)],check=True,capture_output=True)
-old=ast.parse((r/'tests/run_results46.py').read_text());sources=next(ast.literal_eval(n.value)for n in old.body if isinstance(n,ast.Assign)and any(isinstance(t,ast.Name)and t.id=='sources'for t in n.targets));sources.pop('org/openbw/androidtest/Results46Harness.java')
+subprocess.run(['g++','-std=c++17','-O0','-I'+str(r/'OpenSCBW_Core/native-engine'),str(r/'tests/extract_interface46.cpp'),'-o',str(extract)],check=True,capture_output=True)
+old=ast.parse((r/'tests/run_results46.py').read_text());sources=next(ast.literal_eval(n.value)for n in old.body if isinstance(n,ast.Assign)and any(isinstance(t,ast.Name)and t.id=='sources'for t in n.targets));sources.pop('org/openscbw/android/Results46Harness.java')
 sources['android/graphics/Canvas.java']=sources['android/graphics/Canvas.java'].replace('public void clipRect(float','public void clipRect(RectF r){clipRect(r.left,r.top,r.right,r.bottom);}public void clipRect(float')
 def get(name):
  target=assets/name;target.parent.mkdir(parents=True,exist_ok=True)
@@ -25,15 +25,15 @@ for prefix in ['font/','files/font/']:
 assert get('sound/glue/countdown.wav')[:4]==b'RIFF', 'Original countdown sound missing'
 for tileset in ['badlands','platform','install','ashworld','jungle','desert','ice','twilight']:
  for ext in ['cv5','vx4','vr4','wpe']:get('tileset/'+tileset+'.'+ext)
-subprocess.run([str(extract),str(r/'app/src/main/assets/native/weave.scx'),'staredit/scenario.chk',str(assets/'weave.chk')],check=True)
-src=r/'app/src/main/java/org/openbw/androidtest';surface=(src/'NativeSurface.java').read_text()
+subprocess.run([str(extract),str(r/'OpenSCBW_Android/app/src/main/assets/native/weave.scx'),'staredit/scenario.chk',str(assets/'weave.chk')],check=True)
+src=r/'OpenSCBW_Android/app/src/main/java/org/openscbw/android';surface=(src/'NativeSurface.java').read_text()
 def method(name):
  start=surface.index('  private ',surface.index(' '+name+'(')-35) if False else None
  import re
  m=re.search(r'  private [^\n]+\b'+name+r'\(',surface);start=m.start();end=surface.find('\n  private ',m.end())
  return surface[start:end]
 methods='\n'.join(method(n)for n in ['drawNearby','drawCustom','drawMapBrowser','drawMapThumbnail','customLabel','customSelect','mapMaxOffset','glueButton'])
-sources['org/openbw/androidtest/Ui54Harness.java']='''package org.openbw.androidtest;
+sources['org/openscbw/android/Ui54Harness.java']='''package org.openscbw.android;
 import android.graphics.*;import java.util.*;import java.io.*;import java.nio.file.*;import javax.imageio.ImageIO;
 public class Ui54Harness {
  NativeGlue glue;NearbyMatch nearby;NativeNearby nearbyRadio=new NativeNearby();int customRace=1;boolean expansion,multiplayerSetup,nearbyExpansion=true,multiplayerSaves,nearbyResuming;File customMap;boolean nearbyWifi=true;int nearbyPage;String nearbyTransport="Wi-Fi Direct connected",nearbyStatus="Choose a connection",nearbyStage="connection",selectedNearby="";
@@ -80,5 +80,5 @@ for name,text in sources.items():
  p=b/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(text)
 real=[src/n for n in ['NativeArt.java','NativeResults.java','NativeGlue.java','NativeMapPreview.java','MatchSetup.java','MatchSnapshot.java','NearbyProtocol.java','NearbyMatch.java','NearbyMapCodec.java']];jar=r/'build-native/json-20240303.jar'
 p=subprocess.run(['java','-jar',str(r/'.tools/ecj.jar'),'-source','1.8','-target','1.8','-proc:none','-nowarn','-classpath',str(jar),'-d',str(b/'classes'),*[str(b/n)for n in sources],*map(str,real)],capture_output=True,text=True);print(p.stdout+p.stderr);p.check_returncode()
-p=subprocess.run(['java','-Djava.awt.headless=true','-cp',str(b/'classes')+':'+str(jar),'org.openbw.androidtest.Ui54Harness',str(assets),str(b)],capture_output=True,text=True);print(p.stdout+p.stderr);p.check_returncode()
+p=subprocess.run(['java','-Djava.awt.headless=true','-cp',str(b/'classes')+':'+str(jar),'org.openscbw.android.Ui54Harness',str(assets),str(b)],capture_output=True,text=True);print(p.stdout+p.stderr);p.check_returncode()
 (r/'validation/ui-v54.json').write_text(json.dumps({'passed':True,'physicalPhone':False,'output':p.stdout.strip(),'sourceSha256':{str(f.relative_to(r)):hashlib.sha256(f.read_bytes()).hexdigest()for f in real+[src/'NativeSurface.java',Path(__file__)]}},indent=2)+'\n')

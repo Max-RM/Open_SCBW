@@ -1,0 +1,36 @@
+OpenSCBW - StarCraft and Brood War for Android and Windows
+===========================================================
+
+Repository: https://github.com/Max-RM/Open_SCBW
+
+This is an unofficial fan port. StarCraft and Brood War are trademarks of
+Blizzard Entertainment. No Blizzard game data is bundled: you must own the
+game and import your own archives.
+
+Original Android port (StarDroid)
+----------------------------------
+kinopiowarrior - https://github.com/kinopiowarrior/StarDroid
+"StarDroid was put together by ToadWarrior."
+
+Game engine
+-----------
+OpenBW - https://github.com/OpenBW/openbw
+heiner/openbw - https://github.com/heiner/openbw
+and their contributors.
+
+OpenSCBW port
+-------------
+Port authors: Max-RM and the AI coding agent.
+
+Third-party components
+----------------------
+libsmacker 1.2.0 (LGPL 2.1 or later) - Greg Kennedy and contributors,
+  https://github.com/JonnyH/libsmacker
+PyMS listfiles and format references (MIT) - Zach Zahos / poiuyqwert,
+  https://github.com/poiuyqwert/PyMS
+Weave map (CC BY 4.0) - Alexandre Coderre-Chabot,
+  https://github.com/acodcha/sc
+Asio (Boost Software License 1.0) - Asio authors and contributors.
+
+Full notices: THIRD_PARTY.md in the repository and the licenses/ folder in
+the APK. Game data is imported locally and is never distributed with the app.

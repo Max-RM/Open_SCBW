@@ -5,7 +5,7 @@ Native replay parsing/playback are covered separately; metadata/clock are mocked
 """
 from pathlib import Path
 import ast,hashlib,json,re,subprocess,shutil,tempfile
-r=Path(__file__).resolve().parents[1];src=r/'app/src/main/java/org/openbw/androidtest'
+r=Path(__file__).resolve().parents[1];src=r/'OpenSCBW_Android/app/src/main/java/org/openscbw/android'
 b=r/'build-native/replay-ui82';b.mkdir(parents=True,exist_ok=True)
 assets=b/'assets';shutil.copytree(r/'build-native/replay-ui81/assets',assets,dirs_exist_ok=True)
 archives=[(0,r/'build-native/reign79/core/STARDAT.MPQ'),(1,r/'build-native/reign79/core/BROODAT.MPQ'),(2,r/'build-native/reign79/core/patch_rt.mpq'),(4,r.parent/'reign-data/StarCraft.mpq')]
@@ -32,7 +32,7 @@ for node in tree.body:
  if active:
   if isinstance(node,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='harness' for t in node.targets):break
   exec(compile(ast.Module(body=[node],type_ignores=[]),'<replay canvas shim>','exec'))
-harness=sources.pop('org/openbw/androidtest/MapScroll79Test.java')
+harness=sources.pop('org/openscbw/android/MapScroll79Test.java')
 harness=harness[:harness.index(' public static void main(String[] args)')]
 harness=harness.replace('MapScroll79Test','ReplayUi82Test')
 harness=re.sub(r' void redButton\(Canvas c[^\n]+\n','',harness)
@@ -137,7 +137,7 @@ harness+='''
 class NativeMaps{static String label(File f){return f==null?"Practice map":f.getName();}}
 class MatchSetup{static final String[]RACES={"Zerg","Terran","Protoss"};}
 '''
-sources['org/openbw/androidtest/ReplayUi82Test.java']=harness
+sources['org/openscbw/android/ReplayUi82Test.java']=harness
 sources['android/graphics/Color.java']=sources['android/graphics/Color.java'].replace('public class Color{','public class Color{public static final int BLACK=0xff000000;')
 sources['android/os/SystemClock.java']='package android.os;public class SystemClock{public static long now;public static long uptimeMillis(){return now;}}'
 sources['android/view/MotionEvent.java']=sources['android/view/MotionEvent.java'].replace(' int action;', ' public static MotionEvent obtain(long start,long end,int action,float x,float y,int flags){return new MotionEvent(action,x,y,end);}public void recycle(){} int action;')
@@ -151,11 +151,11 @@ def hud_method(name):
   elif hud[end]=='}':depth-=1
   end+=1
  return hud[m.start():end]
-sources['org/openbw/androidtest/NativeHud.java']=sources['org/openbw/androidtest/NativeHud.java'].replace(' static final int WORLD_BOTTOM=376;',
+sources['org/openscbw/android/NativeHud.java']=sources['org/openscbw/android/NativeHud.java'].replace(' static final int WORLD_BOTTOM=376;',
  ''' NativeArt.Font large,small;byte[]dialogGrp;int[]palette=new int[256];Map<String,Bitmap>panels=new HashMap<>();boolean closed;NativeHud(){}void close(){closed=true;}
  NativeHud(NativeArt art,int selectedRace,Object maps){race=selectedRace;byte[] wpe=art.read("tileset/badlands.wpe");for(int i=0;i<256;i++)palette[i]=Color.rgb(wpe[i*4]&255,wpe[i*4+1]&255,wpe[i*4+2]&255);dialogGrp=art.read("dlgs/"+new String[]{"zerg","terran","protoss"}[race]+".grp");NativeArt.PCX colors=art.pcx("game/tfontgam.pcx",false,-1);large=art.font("16",colors,palette,1);small=art.font("10",colors,palette,0);}
 '''+hud_method('panel')+'\n static final int WORLD_BOTTOM=376;')
-sources['org/openbw/androidtest/NativeBridge.java']=sources['org/openbw/androidtest/NativeBridge.java'].replace('static int commands;static void command(int a,int b,int c,int d,int e){commands++;}static int value(int a,int b){return 0;}',r'''static int commands,owner=-1,frame=480,end=17280,seeking,seekTarget;static void replaySeek(int target){seekTarget=target;seeking=target==frame?0:1;}static byte[] replay(){return new byte[32];}
+sources['org/openscbw/android/NativeBridge.java']=sources['org/openscbw/android/NativeBridge.java'].replace('static int commands;static void command(int a,int b,int c,int d,int e){commands++;}static int value(int a,int b){return 0;}',r'''static int commands,owner=-1,frame=480,end=17280,seeking,seekTarget;static void replaySeek(int target){seekTarget=target;seeking=target==frame?0:1;}static byte[] replay(){return new byte[32];}
  static void command(int a,int b,int c,int d,int e){commands++;if(a==31)owner=b;}static int value(int a,int b){return a==8?frame:a==26?end:a==27?owner:a==28?seeking:a==29?seekTarget:0;}
  static byte[] replayInfo(byte[] bytes){if(bytes[0]==(byte)255)throw new IllegalArgumentException("Invalid replay data");return "17280\t1\t2\tLost Temple\n0\t1\tPlayer One\n1\t2\tPlayer Two".getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);}''')
 for name,text in sources.items():
@@ -163,7 +163,7 @@ for name,text in sources.items():
 real=[src/n for n in ['NativeReplays.java','NativeArt.java','NativeGlue.java','NativeResults.java','CommandHint.java','MenuLabels.java','ClassicFontCipher.java','GameLanguage.java','PortText.java']]
 subprocess.run(['javac','-d',str(b/'classes'),*[str(b/n) for n in sources],*map(str,real)],check=True)
 with tempfile.TemporaryDirectory(prefix='stardroid-replay-ui82-') as fixture_root:
- result=subprocess.run(['java','-Djava.awt.headless=true','-cp',str(b/'classes'),'org.openbw.androidtest.ReplayUi82Test',str(assets),str(b),str(r/'app/src/main/assets/native/ui-languages.tsv'),fixture_root,str(legacy)],capture_output=True,text=True)
+ result=subprocess.run(['java','-Djava.awt.headless=true','-cp',str(b/'classes'),'org.openscbw.android.ReplayUi82Test',str(assets),str(b),str(r/'OpenSCBW_Android/app/src/main/assets/native/ui-languages.tsv'),fixture_root,str(legacy)],capture_output=True,text=True)
 print(result.stdout+result.stderr,end='');result.check_returncode()
-files=[src/'MainActivity.java',src/'NativeSurface.java',src/'NativeReplays.java',src/'NativeArt.java',src/'NativeGlue.java',r/'app/src/main/assets/native/ui-languages.tsv',Path(__file__)]
+files=[src/'MainActivity.java',src/'NativeSurface.java',src/'NativeReplays.java',src/'NativeArt.java',src/'NativeGlue.java',r/'OpenSCBW_Android/app/src/main/assets/native/ui-languages.tsv',Path(__file__)]
 (r/'validation/replay-ui-v82.json').write_text(json.dumps({'passed':True,'physicalAndroid':False,'canvas':'AWT shim using production native artwork/menu/input methods; replay parser/clock mocked','methods':names+['touch'],'result':result.stdout.strip(),'sourceSha256':{str(f.relative_to(r)):hashlib.sha256(f.read_bytes()).hexdigest() for f in files}},indent=2)+'\n')

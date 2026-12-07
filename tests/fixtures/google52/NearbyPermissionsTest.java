@@ -1,4 +1,4 @@
-package org.openbw.androidtest;
+package org.openscbw.android;
 
 import android.Manifest.permission;
 import android.os.Build;

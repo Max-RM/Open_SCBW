@@ -8,7 +8,7 @@ from pathlib import Path
 import ast, hashlib, json, os, re, shutil, subprocess
 
 r = Path(__file__).resolve().parents[1]
-src = r / 'app/src/main/java/org/openbw/androidtest'
+src = r / 'OpenSCBW_Android/app/src/main/java/org/openscbw/android'
 b = r / 'build-native/desktop-guide11'
 b.mkdir(parents=True, exist_ok=True)
 fixtures = r / 'build-native/gamepad81/assets'
@@ -38,7 +38,7 @@ for node in tree.body:
         if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'harness' for t in node.targets):
             break
         exec(compile(ast.Module(body=[node], type_ignores=[]), '<desktop guide Canvas shim>', 'exec'), context)
-sources.pop('org/openbw/androidtest/MapScroll79Test.java', None)
+sources.pop('org/openscbw/android/MapScroll79Test.java', None)
 surface = (src / 'NativeSurface.java').read_text()
 def production(name, text=surface):
     match = re.search(r'^  (?:private |public |protected )?(?:static )?[\w.<>]+ ' + name + r'\(', text, re.M)
@@ -53,7 +53,7 @@ def production(name, text=surface):
 def productions(name, text=surface):
     pattern = r'^  (?:private |public |protected )?(?:static )?[\w.<>]+ ' + name + r'\('
     return '\n'.join(production(name, text[m.start():]) for m in re.finditer(pattern, text, re.M))
-sources['org/openbw/androidtest/NativeHud.java'] = '''package org.openbw.androidtest;
+sources['org/openscbw/android/NativeHud.java'] = '''package org.openscbw.android;
 import android.graphics.*;import java.util.*;
 class NativeHud {
  boolean gridHotkeys;NativeArt.Font small,large;byte[]dialogGrp;int[]palette;Map<String,Bitmap>panels=new HashMap<>();
@@ -63,8 +63,8 @@ class NativeHud {
   dialogGrp=art.read("dlgs/"+new String[]{"zerg","terran","protoss"}[race]+".grp");}
  static int number(String[]f,int i,int d){try{return Integer.parseInt(f[i]);}catch(Exception e){return d;}}
 ''' + production('panel', (src / 'NativeHud.java').read_text()) + '\n}'
-sources['org/openbw/androidtest/NativeResults.java'] = 'package org.openbw.androidtest;class NativeResults{\n' + production('fit', (src / 'NativeResults.java').read_text()) + '\n}'
-sources['org/openbw/androidtest/DesktopGuide11Test.java'] = r'''package org.openbw.androidtest;
+sources['org/openscbw/android/NativeResults.java'] = 'package org.openscbw.android;class NativeResults{\n' + production('fit', (src / 'NativeResults.java').read_text()) + '\n}'
+sources['org/openscbw/android/DesktopGuide11Test.java'] = r'''package org.openscbw.android;
 import java.nio.file.*;import java.util.*;import android.graphics.*;import javax.imageio.ImageIO;
 public class DesktopGuide11Test {
  static int checks, screens;
@@ -103,7 +103,7 @@ public class DesktopGuide11Test {
   System.out.println("PASS "+checks+" translated guide checks; "+screens+" original-font renderings; all fit 560 x 228");
  }
 }'''
-settings = '''package org.openbw.androidtest;
+settings = '''package org.openscbw.android;
 import java.nio.file.*;import java.util.*;import android.graphics.*;import javax.imageio.ImageIO;
 public class DesktopSettings11Test {
  static int checks,screens;static void check(boolean ok,String why){checks++;if(!ok)throw new AssertionError(why);}
@@ -200,17 +200,17 @@ settings += r'''
   System.out.println("PASS "+checks+" full settings-sheet checks; "+screens+" renders across five languages, three race styles, both hotkey modes and two aspect ratios; only navigation buttons have unique contrasting yellow/white shortcuts, speed and keyboard mode choices remain unmarked and apply in place, labels including bracketed keys fit, help blocks have bold colon headings and a blank separator, settings controls persist and remain inside panels");
  }
 }'''
-sources['org/openbw/androidtest/DesktopSettings11Test.java'] = settings
+sources['org/openscbw/android/DesktopSettings11Test.java'] = settings
 for name, text in sources.items():
     target = b / name
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(text)
 real = [src / n for n in ['NativeArt.java','NativeGlue.java','CommandHint.java','MenuLabels.java','MenuHotkeys.java','ClassicFontCipher.java','GameLanguage.java','PortText.java','DesktopGuide.java','GamepadSettings.java']]
 subprocess.run(['javac','-d',str(b / 'classes'),*[str(b / n) for n in sources],*map(str,real)],check=True)
-result = subprocess.run(['java','-Djava.awt.headless=true','-cp',str(b / 'classes'),'org.openbw.androidtest.DesktopGuide11Test',str(assets),str(b),str(r / 'app/src/main/assets/native/ui-languages.tsv')],capture_output=True,text=True)
+result = subprocess.run(['java','-Djava.awt.headless=true','-cp',str(b / 'classes'),'org.openscbw.android.DesktopGuide11Test',str(assets),str(b),str(r / 'OpenSCBW_Android/app/src/main/assets/native/ui-languages.tsv')],capture_output=True,text=True)
 print(result.stdout + result.stderr,end='')
 result.check_returncode()
-panels = subprocess.run(['java','-Djava.awt.headless=true','-cp',str(b / 'classes'),'org.openbw.androidtest.DesktopSettings11Test',str(assets),str(b),str(r / 'app/src/main/assets/native/ui-languages.tsv')],capture_output=True,text=True)
+panels = subprocess.run(['java','-Djava.awt.headless=true','-cp',str(b / 'classes'),'org.openscbw.android.DesktopSettings11Test',str(assets),str(b),str(r / 'OpenSCBW_Android/app/src/main/assets/native/ui-languages.tsv')],capture_output=True,text=True)
 print(panels.stdout + panels.stderr,end='');panels.check_returncode()
-files = [*real,src / 'NativeSurface.java',src / 'NativeHud.java',src / 'NativeResults.java',r / 'app/src/main/assets/native/ui-languages.tsv',Path(__file__)]
+files = [*real,src / 'NativeSurface.java',src / 'NativeHud.java',src / 'NativeResults.java',r / 'OpenSCBW_Android/app/src/main/assets/native/ui-languages.tsv',Path(__file__)]
 (r / 'validation/desktop-guide11.json').write_text(json.dumps({'passed':True,'physicalAndroid':False,'canvas':'AWT shim using production font drawing, extracted production settings helpers and original local font/artwork fixtures','result':result.stdout.strip(),'fullPanels':panels.stdout.strip(),'sourceSha256':{str(f.relative_to(r)):hashlib.sha256(f.read_bytes()).hexdigest() for f in files}},indent=2)+'\n')

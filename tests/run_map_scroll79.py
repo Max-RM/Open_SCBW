@@ -8,7 +8,7 @@ not an Android device, and needs javac/java plus the prepared native MPQ extract
 from pathlib import Path
 import argparse,ast,hashlib,json,re,subprocess
 r=Path(__file__).resolve().parents[1];b=r/'build-native/map-scroll79';b.mkdir(parents=True,exist_ok=True)
-src=r/'app/src/main/java/org/openbw/androidtest'
+src=r/'OpenSCBW_Android/app/src/main/java/org/openscbw/android'
 p=argparse.ArgumentParser(description=__doc__);p.add_argument('data',type=Path)
 p.add_argument('--extract',type=Path,default=r/'build-native/reign79/extract');p.add_argument('--report',type=Path,default=r/'validation/map-scroll-v79.json');a=p.parse_args()
 assets=b/'assets'
@@ -30,7 +30,7 @@ active=False
 for node in old.body:
  if isinstance(node,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='tree' for t in node.targets):active=True
  if active:
-  if isinstance(node,ast.Assign) and any(isinstance(t,ast.Subscript) and isinstance(t.slice,ast.Constant) and t.slice.value=='org/openbw/androidtest/MenuRecoveryTest.java' for t in node.targets):break
+  if isinstance(node,ast.Assign) and any(isinstance(t,ast.Subscript) and isinstance(t.slice,ast.Constant) and t.slice.value=='org/openscbw/android/MenuRecoveryTest.java' for t in node.targets):break
   exec(compile(ast.Module(body=[node],type_ignores=[]),'<canvas shim>','exec'))
 sources['android/graphics/Canvas.java']=sources['android/graphics/Canvas.java'].replace('public void drawRect(',
  'public void drawCircle(float x,float y,float radius,Paint p){g.setColor(new java.awt.Color(p.color,true));g.fill(new Ellipse2D.Float(x-radius,y-radius,radius*2,radius*2));}public void clipRect(RectF r){clipRect(r.left,r.top,r.right,r.bottom);}public void drawRect(')
@@ -39,9 +39,9 @@ sources['android/view/MotionEvent.java']='''package android.view;public class Mo
  int action;float x,y;long time;public MotionEvent(int a,float x,float y,long t){action=a;this.x=x;this.y=y;time=t;}
  public int getActionMasked(){return action;}public float getX(){return x;}public float getY(){return y;}
  public float getX(int i){return x;}public float getY(int i){return y;}public long getEventTime(){return time;}public int getPointerCount(){return 1;}}'''
-sources['org/openbw/androidtest/NativeBridge.java']=sources['org/openbw/androidtest/NativeBridge.java'].replace('static Path root;',
+sources['org/openscbw/android/NativeBridge.java']=sources['org/openscbw/android/NativeBridge.java'].replace('static Path root;',
  'static Path root;static int commands;static void command(int a,int b,int c,int d,int e){commands++;}static int value(int a,int b){return 0;}static void frame(Bitmap b,int f,double clock){}')
-sources['org/openbw/androidtest/NativeHud.java']='''package org.openbw.androidtest;import android.graphics.*;import java.util.*;class NativeHud {
+sources['org/openscbw/android/NativeHud.java']='''package org.openscbw.android;import android.graphics.*;import java.util.*;class NativeHud {
  static final int WORLD_BOTTOM=376;int page,race;RectF minimap=new RectF(0,338,136,480);List<Hit>hits=new ArrayList<>();
  static class Hit{RectF rect;int unload=-1,cancel=-1,selectUnit=-1;boolean more;String help;String[]fields;}
  Hit hit(float x,float y){return null;}String requirement(String[]f){return "";}static int number(String[]f,int i,int d){return d;}}
@@ -54,7 +54,7 @@ def method(name):
   elif text[end]=='}':depth-=1
   end+=1
  return text[m.start():end]
-sources['org/openbw/androidtest/MapScroll79Test.java']='''package org.openbw.androidtest;
+sources['org/openscbw/android/MapScroll79Test.java']='''package org.openscbw.android;
 import android.graphics.*;import android.view.*;import java.util.*;import java.io.*;import java.nio.file.*;import javax.imageio.ImageIO;
 public class MapScroll79Test {
  static int checks;static void check(boolean b,String why){checks++;if(!b)throw new AssertionError(why);}
@@ -131,7 +131,7 @@ for name,text in sources.items():
  target=b/name;target.parent.mkdir(parents=True,exist_ok=True);target.write_text(text)
 real=[src/n for n in ['NativeArt.java','NativeGlue.java','NativeResults.java','CommandHint.java','MenuLabels.java','ClassicFontCipher.java','GameLanguage.java','PortText.java']]
 subprocess.run(['javac','-d',str(b/'classes'),*[str(b/n) for n in sources],*map(str,real)],check=True)
-result=subprocess.run(['java','-Djava.awt.headless=true','-cp',str(b/'classes'),'org.openbw.androidtest.MapScroll79Test',str(assets),str(b)],capture_output=True,text=True)
+result=subprocess.run(['java','-Djava.awt.headless=true','-cp',str(b/'classes'),'org.openscbw.android.MapScroll79Test',str(assets),str(b)],capture_output=True,text=True)
 print(result.stdout+result.stderr,end='');result.check_returncode()
 files=[src/'NativeGlue.java',src/'NativeSurface.java',Path(__file__)]
 a.report.write_text(json.dumps({'passed':True,'physicalAndroid':False,'canvas':'AWT shim using original NativeArt/NativeGlue and production NativeSurface map browser/touch methods','result':result.stdout.strip(),'sourceSha256':{str(f.relative_to(r)):hashlib.sha256(f.read_bytes()).hexdigest() for f in files}},indent=2)+'\n')

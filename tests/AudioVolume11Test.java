@@ -1,4 +1,4 @@
-package org.openbw.androidtest;
+package org.openscbw.android;
 
 /** Runs the production preference migration, sliders, mute and mixer-gain calls. */
 final class AudioVolume11Test {

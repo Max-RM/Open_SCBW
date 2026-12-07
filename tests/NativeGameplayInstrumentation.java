@@ -1,4 +1,4 @@
-package org.openbw.androidtest;
+package org.openscbw.android;
 
 import android.app.*;
 import android.content.*;
@@ -59,7 +59,7 @@ public final class NativeGameplayInstrumentation extends NativeInstrumentation {
   @Override public void onStart() {
     Bundle result=new Bundle();try {
       output=new File(getTargetContext().getFilesDir(),nydusOnly?"native-gameplay-nydus":"native-gameplay");output.mkdirs();for(File f:output.listFiles())f.delete();
-      report.put("version",getTargetContext().getPackageManager().getPackageInfo("org.openbw.androidtest",0).versionName);report.put("android",Build.VERSION.RELEASE);report.put("abi",Build.SUPPORTED_ABIS[0]);
+      report.put("version",getTargetContext().getPackageManager().getPackageInfo("org.openscbw.android",0).versionName);report.put("android",Build.VERSION.RELEASE);report.put("abi",Build.SUPPORTED_ABIS[0]);
       recordPackageHashes();
       report.put("section",nydusOnly?"nydus":inspect?"inspect":"all");
       MainActivity a=(MainActivity)startActivitySync(new Intent(getTargetContext(),MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));game=(NativeSurface)field(a,"game");

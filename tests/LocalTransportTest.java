@@ -1,4 +1,4 @@
-package org.openbw.androidtest;
+package org.openscbw.android;
 import java.io.*;
 import java.net.*;
 import java.util.*;

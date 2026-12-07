@@ -1,0 +1,311 @@
+diff --git a/ui/ui.h b/ui/ui.h
+index 011430e..bfe924e 100644
+--- a/ui/ui.h
++++ b/ui/ui.h
+@@ -578,7 +578,12 @@ struct ui_functions: ui_util_functions {
+ 	int fog_level = 16;   // dark.pcx darkness row for explored-but-not-visible
+ 	a_vector<uint8_t> fog_level_grid;   // per-frame scratch for the fog overlay
+ 	a_vector<uint8_t> fog_blur_grid;    // scratch for the fog-level blur pass
++	a_vector<int> fog_screen_gx, fog_screen_fx, fog_screen_gy, fog_screen_fy;
++	int fog_dark_uniform[32] = {};       // dark.pcx row value if it maps every colour to one byte, else -1
++	bool fog_dark_uniform_ready = false;
+ 	int fog_blur_radius = 2;            // tiles; softens the vision boundary (0 = off)
++	a_vector<size_t> minimap_tile_x;    // per-frame scratch for draw_minimap
++	a_vector<uint8_t> minimap_tile_color;
+ 
+ 	// Live-play input hook: a subclass may intercept input events (e.g. to issue
+ 	// unit commands) before the default replay-viewer handling. Returning true
+@@ -882,26 +887,82 @@ struct ui_functions: ui_util_functions {
+ 			}
+ 		}
+ 
+-		for (int sy = 0; sy != (int)screen_height; ++sy) {
++		// Integer division per pixel is the dominant cost of this pass on weak
++		// ARM cores. The tile column/row and the 0..31 sub-tile phase only depend
++		// on the screen x/y, so tabulate them once per frame.
++		int sw = (int)screen_width, sh = (int)screen_height;
++		fog_screen_gx.resize(sw); fog_screen_fx.resize(sw);
++		for (int sx = 0; sx != sw; ++sx) {
++			int mx = screen_pos.x + sx - 16;
++			int tx = mx >= 0 ? mx / 32 : -((-mx + 31) / 32);
++			int fx = mx - tx * 32;
++			int gx = tx - base_tx;
++			if (gx < 0) gx = 0; else if (gx > gw - 2) gx = gw - 2;
++			fog_screen_gx[sx] = gx;
++			fog_screen_fx[sx] = fx;
++		}
++		fog_screen_gy.resize(sh); fog_screen_fy.resize(sh);
++		for (int sy = 0; sy != sh; ++sy) {
+ 			int my = screen_pos.y + sy - 16;               // tile centers sit at +16
+ 			int ty = my >= 0 ? my / 32 : -((-my + 31) / 32);
+-			int fy = my - ty * 32;                         // 0..31 within the cell
+ 			int gy = ty - base_ty;
+ 			if (gy < 0) gy = 0; else if (gy > gh - 2) gy = gh - 2;
+-			const uint8_t* g0 = &fog_level_grid[(size_t)gy * gw];
++			fog_screen_gy[sy] = gy;
++			fog_screen_fy[sy] = my - ty * 32;              // 0..31 within the cell
++		}
++
++		// Whether a dark.pcx row maps every colour to the same byte (row 0 is the
++		// black "unexplored" row). Lets large uniform regions become a memset.
++		if (!fog_dark_uniform_ready) {
++			for (int level = 0; level != 32; ++level) {
++				const uint8_t* d = dark + (size_t)level * 256;
++				int v = d[0];
++				bool uniform = true;
++				for (int i = 1; i != 256; ++i) {
++					if (d[i] != v) { uniform = false; break; }
++				}
++				fog_dark_uniform[level] = uniform ? v : -1;
++			}
++			fog_dark_uniform_ready = true;
++		}
++
++		// The Android console covers the bottom rows; drawing fog there is wasted.
++		int world_h = sh;
++		if ((int)camera_height() < world_h) world_h = (int)camera_height();
++
++		// Most 32px cells have all four corners at the same level (fully lit,
++		// fully black, or uniformly explored). Only vision boundaries need the
++		// per-pixel bilinear blend, so handle uniform runs in bulk.
++		for (int sy = 0; sy != world_h; ++sy) {
++			int fy = fog_screen_fy[sy];
++			const uint8_t* g0 = &fog_level_grid[(size_t)fog_screen_gy[sy] * gw];
+ 			const uint8_t* g1 = g0 + gw;
+ 			uint8_t* row = data + (size_t)sy * data_pitch;
+-			for (int sx = 0; sx != (int)screen_width; ++sx) {
+-				int mx = screen_pos.x + sx - 16;
+-				int tx = mx >= 0 ? mx / 32 : -((-mx + 31) / 32);
+-				int fx = mx - tx * 32;
+-				int gx = tx - base_tx;
+-				if (gx < 0) gx = 0; else if (gx > gw - 2) gx = gw - 2;
+-				int top = g0[gx] * (32 - fx) + g0[gx + 1] * fx;
+-				int bot = g1[gx] * (32 - fx) + g1[gx + 1] * fx;
+-				int level = (top * (32 - fy) + bot * fy) >> 10;   // / (32*32)
+-				if (level >= 31) continue;                        // fully lit
+-				row[sx] = dark[256 * level + row[sx]];
++			int sx = 0;
++			while (sx != sw) {
++				int gx = fog_screen_gx[sx];
++				int end = sx + 1;
++				while (end != sw && fog_screen_gx[end] == gx) ++end;
++				int l00 = g0[gx], l01 = g0[gx + 1], l10 = g1[gx], l11 = g1[gx + 1];
++				if (l00 == 31 && l01 == 31 && l10 == 31 && l11 == 31) { sx = end; continue; }
++				if (l00 == l01 && l00 == l10 && l00 == l11) {
++					int u = fog_dark_uniform[l00];
++					if (u >= 0) memset(row + sx, u, (size_t)(end - sx));
++					else {
++						const uint8_t* d = dark + (size_t)l00 * 256;
++						for (int x = sx; x != end; ++x) row[x] = d[row[x]];
++					}
++					sx = end;
++					continue;
++				}
++				for (; sx != end; ++sx) {
++					int fx = fog_screen_fx[sx];
++					int top = l00 * (32 - fx) + l01 * fx;
++					int bot = l10 * (32 - fx) + l11 * fx;
++					int level = (top * (32 - fy) + bot * fy) >> 10;   // / (32*32)
++					if (level >= 31) continue;                        // fully lit
++					row[sx] = dark[256 * level + row[sx]];
++				}
+ 			}
+ 		}
+ 	}
+@@ -1699,15 +1760,20 @@ struct ui_functions: ui_util_functions {
+ 
+ 		size_t pitch = data_pitch - mw;
+ 		uint8_t fog_mask = fog_player >= 0 ? (uint8_t)(1 << fog_player) : 0;
+-		for (size_t y = 0; y != mh; ++y) {
+-			size_t ty = y * th / mh;
+-			for (size_t x = 0; x != mw; ++x) {
+-				size_t tx = x * tw / mw;
++		// Resolve each map tile's minimap colour once (terrain sample + fog), then
++		// blit the scaled grid. Previously the tile lookup, palette indirection
++		// and fog sample ran per minimap pixel, which is needlessly expensive on
++		// the tablet.
++		minimap_tile_color.resize(tw * th);
++		uint8_t* colors = minimap_tile_color.data();
++		for (size_t ty = 0; ty != th; ++ty) {
++			size_t row = ty * tw;
++			for (size_t tx = 0; tx != tw; ++tx) {
++				size_t index;
++				if (~st.tiles[row + tx].flags & tile_t::flag_has_creep) index = st.tiles_mega_tile_index[row + tx];
++				else index = game_st.cv5.at(1).mega_tile_index[creep_random_tile_indices[row + tx]];
+ 				uint8_t out;
+ 				if (minimap_terrain) {
+-					size_t index;
+-					if (~st.tiles[ty * tw + tx].flags & tile_t::flag_has_creep) index = st.tiles_mega_tile_index[ty * tw + tx];
+-					else index = game_st.cv5.at(1).mega_tile_index[creep_random_tile_indices[ty * tw + tx]];
+ 					auto* images = &tileset_img.vx4.at(index).images[0];
+ 					auto* bitmap = &tileset_img.vr4.at(*images / 2).bitmap[0];
+ 					auto val = bitmap[55 / sizeof(vr4_entry::bitmap_t)];
+@@ -1719,8 +1785,15 @@ struct ui_functions: ui_util_functions {
+ 				}
+ 				if (fog_player >= 0)
+ 					out = tileset_img.dark_pcx.data[256 * fog_tile_level((int)tx, (int)ty, fog_mask) + out];
+-				*p++ = out;
++				colors[row + tx] = out;
+ 			}
++		}
++
++		minimap_tile_x.resize(mw);
++		for (size_t x = 0; x != mw; ++x) minimap_tile_x[x] = x * tw / mw;
++		for (size_t y = 0; y != mh; ++y) {
++			const uint8_t* row = colors + (y * th / mh) * tw;
++			for (size_t x = 0; x != mw; ++x) *p++ = row[minimap_tile_x[x]];
+ 			p += pitch;
+ 		}
+ 
+@@ -2330,7 +2403,6 @@ struct ui_functions: ui_util_functions {
+ 
+ 		rgba_surface->fill(0, 0, 0, 255);
+ 		indexed_surface->blit(&*rgba_surface, 0, 0);
+-
+ 		draw_image_queue();
+ 
+ 		if (is_drag_selecting) {
+diff --git a/web/wasm_backend.cpp b/web/wasm_backend.cpp
+index 34eb95b..873f966 100644
+--- a/web/wasm_backend.cpp
++++ b/web/wasm_backend.cpp
+@@ -173,135 +173,16 @@ OPENBW_EXPORT(openbw_command_button) void openbw_command_button(int index, int t
+ // ---------------------------------------------------------------------------
+ namespace native_window_drawing {
+ 
+-struct palette_impl : palette {
+-	color colors[256];
+-	palette_impl() { memset(colors, 0, sizeof(colors)); }
+-	virtual void set_colors(color c[256]) override { memcpy(colors, c, sizeof(colors)); }
+-};
+-
+-static inline uint32_t pack(int r, int g, int b, int a) {
+-	return (uint32_t)(uint8_t)r | ((uint32_t)(uint8_t)g << 8) |
+-	       ((uint32_t)(uint8_t)b << 16) | ((uint32_t)(uint8_t)a << 24);
+-}
+-
+-struct mem_surface : surface {
+-	int bpp;                            // 1 = indexed, 4 = rgba
+-	std::vector<uint8_t> owned;
+-	uint8_t* px;
+-	palette_impl* pal = nullptr;
+-	blend_mode blend = blend_mode::none;
+-	int alpha_mod = 255;
+-
+-	mem_surface(int width, int height, int bpp, uint8_t* external = nullptr) : bpp(bpp) {
+-		w = width; h = height; pitch = width * bpp;
+-		if (external) {
+-			px = external;
+-		} else {
+-			owned.assign((size_t)pitch * height, 0);
+-			px = owned.data();
+-		}
+-	}
+-
+-	virtual void set_palette(palette* p) override { pal = (palette_impl*)p; }
+-	virtual void* lock() override { return px; }
+-	virtual void unlock() override {}
+-	virtual void set_alpha(int a) override { alpha_mod = a; }
+-	virtual void set_blend_mode(blend_mode b) override { blend = b; }
+-
+-	virtual void fill(int r, int g, int b, int a) override {
+-		if (bpp == 4) {
+-			uint32_t v = pack(r, g, b, a);
+-			uint32_t* p = (uint32_t*)px;
+-			for (size_t i = 0, n = (size_t)w * h; i != n; ++i) p[i] = v;
+-		} else {
+-			memset(px, r & 0xff, (size_t)pitch * h);
+-		}
+-	}
+-
+-	// Read a source pixel as RGBA components.
+-	inline void read_rgba(int sx, int sy, int& r, int& g, int& b, int& a) const {
+-		if (bpp == 1) {
+-			uint8_t idx = px[(size_t)sy * pitch + sx];
+-			color c = pal ? pal->colors[idx] : color{0, 0, 0, 255};
+-			r = c.r; g = c.g; b = c.b; a = 255;
+-		} else {
+-			uint32_t v = ((uint32_t*)px)[(size_t)sy * (pitch / 4) + sx];
+-			r = v & 0xff; g = (v >> 8) & 0xff; b = (v >> 16) & 0xff; a = (v >> 24) & 0xff;
+-		}
+-	}
+-
+-	// Compose one source pixel onto dst respecting the blend mode + alpha mod.
+-	inline void write_pixel(uint32_t* dp, int r, int g, int b, int a) const {
+-		if (blend != blend_mode::alpha) { *dp = pack(r, g, b, 255); return; }
+-		int ea = a * alpha_mod / 255;
+-		if (ea <= 0) return;
+-		if (ea >= 255) { *dp = pack(r, g, b, 255); return; }
+-		uint32_t o = *dp;
+-		int orr = o & 0xff, og = (o >> 8) & 0xff, ob = (o >> 16) & 0xff;
+-		*dp = pack((r * ea + orr * (255 - ea)) / 255,
+-		           (g * ea + og * (255 - ea)) / 255,
+-		           (b * ea + ob * (255 - ea)) / 255, 255);
+-	}
+-
+-	virtual void blit(surface* dst_s, int x, int y) override {
+-		mem_surface* dst = (mem_surface*)dst_s;
+-		if (dst->bpp != 4) return;                      // only rgba destinations are used
+-		uint32_t* d = (uint32_t*)dst->px;
+-		int dpitch = dst->pitch / 4;
+-		int x0 = x < 0 ? -x : 0;                         // clamp the x span once per surface
+-		int x1 = dst->w - x < w ? dst->w - x : w;
+-		for (int sy = 0; sy < h; ++sy) {
+-			int dy = y + sy;
+-			if (dy < 0 || dy >= dst->h) continue;
+-			uint32_t* drow = d + (size_t)dy * dpitch + x;
+-			for (int sx = x0; sx < x1; ++sx) {
+-				int r, g, b, a;
+-				read_rgba(sx, sy, r, g, b, a);
+-				write_pixel(&drow[sx], r, g, b, a);
+-			}
+-		}
+-	}
+-
+-	virtual void blit_scaled(surface* dst_s, int x, int y, int dw, int dh) override {
+-		mem_surface* dst = (mem_surface*)dst_s;
+-		if (dst->bpp != 4 || dw <= 0 || dh <= 0) return;
+-		uint32_t* d = (uint32_t*)dst->px;
+-		int dpitch = dst->pitch / 4;
+-		for (int oy = 0; oy < dh; ++oy) {
+-			int dy = y + oy;
+-			if (dy < 0 || dy >= dst->h) continue;
+-			int sy = oy * h / dh;
+-			for (int ox = 0; ox < dw; ++ox) {
+-				int dx = x + ox;
+-				if (dx < 0 || dx >= dst->w) continue;
+-				int r, g, b, a;
+-				read_rgba(ox * w / dw, sy, r, g, b, a);
+-				write_pixel(&d[(size_t)dy * dpitch + dx], r, g, b, a);
+-			}
+-		}
+-	}
+-};
+-
+-palette* new_palette() { return new palette_impl(); }
+-void delete_palette(palette* pal) { delete pal; }
+-
+-std::unique_ptr<surface> create_rgba_surface(int width, int height) {
+-	return std::unique_ptr<surface>(new mem_surface(width, height, 4));
+-}
++// Shared software core: palette, indexed/RGBA surfaces and the opaque blit fast
++// paths. windows/win32_backend.cpp includes the same header, so both hosts draw
++// through one implementation.
++#include "software_drawing.h"
+ 
+ std::unique_ptr<surface> get_window_surface(native_window::window* wnd) {
+ 	auto* impl = wnd->impl.get();
+ 	return std::unique_ptr<surface>(new mem_surface(impl->width, impl->height, 4, impl->framebuffer.data()));
+ }
+ 
+-std::unique_ptr<surface> convert_to_8_bit_indexed(surface* s) {
+-	// Content is redrawn every frame; we only need a same-size 8-bit buffer.
+-	return std::unique_ptr<surface>(new mem_surface(s->w, s->h, 1));
+-}
+-
+-std::unique_ptr<surface> load_image(const char*) { return nullptr; }
+-std::unique_ptr<surface> load_image(const void*, size_t) { return nullptr; }
+-
+ }  // namespace native_window_drawing
+ 
+ // ---------------------------------------------------------------------------

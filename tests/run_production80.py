@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('core_dir', type=Path)
 parser.add_argument('broodwar_mpq', type=Path)
-parser.add_argument('--map', type=Path, default=ROOT/'app/src/main/assets/native/weave.scx')
+parser.add_argument('--map', type=Path, default=ROOT/'OpenSCBW_Android/app/src/main/assets/native/weave.scx')
 parser.add_argument('--skip-build', action='store_true')
 args = parser.parse_args()
 core = args.core_dir.resolve()
@@ -59,13 +59,13 @@ try:
         raise RuntimeError('Incomplete controlled regression output')
     if 'PASS natural hard Protoss melee economy' not in natural:
         raise RuntimeError('Natural melee test did not complete')
-    tracked = ['patches/native-ai-production80.patch', 'patches/native-controls80.patch',
+    tracked = ['OpenSCBW_Core/patches/native-ai-production80.patch', 'OpenSCBW_Core/patches/native-controls80.patch',
                'tests/native_production80.cpp', 'tests/native_abilities79.cpp',
-               'tests/run_production80.py', 'native/runtime.cpp',
-               'native/generated/wasm_main.cpp', 'native/generated/wasm_backend.cpp',
+               'tests/run_production80.py', 'OpenSCBW_Core/native/runtime.cpp',
+               'OpenSCBW_Core/native/generated/wasm_main.cpp', 'OpenSCBW_Core/native/generated/wasm_backend.cpp',
                'scripts/prepare_native.py']
     report['sourceSha256'] = {name: sha(ROOT/name) for name in tracked}
-    report['integratedEngineHashes'] = {name: sha(ROOT/'native-engine'/name) for name in
+    report['integratedEngineHashes'] = {name: sha(ROOT/'OpenSCBW_Core/native-engine'/name) for name in
                                        ['web/campaign_ai.h', 'web/sandbox.h', 'bwgame.h', 'actions.h']}
     report['controlledRegressions'] = controlled.splitlines()
     report['naturalMelee'] = natural.splitlines()

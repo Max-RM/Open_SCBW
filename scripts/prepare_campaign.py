@@ -2,7 +2,7 @@
 """Add original and expansion campaign host to the generated Android web assets, after prepare_web.py."""
 from pathlib import Path
 import shutil, subprocess
-r=Path(__file__).resolve().parents[1];d=r/'app/src/main/assets/game'
+r=Path(__file__).resolve().parents[1];d=r/'OpenSCBW_Android/app/src/main/assets/game'
 subprocess.run(['python3',str(r/'scripts/prepare_missions.py')],check=True)
 s=(d/'openbw.js').read_text()
 s=s.replace('out.push(await fetchMap(mapFile));', "out.push(mapFile === 'campaign' ? await OpenBWCampaign.load('./mission/', new URLSearchParams(location.search).get('campaign') || 'terran01') : await fetchMap(mapFile));")

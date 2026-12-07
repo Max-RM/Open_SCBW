@@ -3,7 +3,7 @@
 from pathlib import Path
 import shutil
 import re
-r=Path(__file__).resolve().parents[1];d=r/'app/src/main/assets/game'
+r=Path(__file__).resolve().parents[1];d=r/'OpenSCBW_Android/app/src/main/assets/game'
 s=(d/'openbw.js').read_text()
 def replace(old,new):
     global s

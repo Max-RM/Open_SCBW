@@ -1,4 +1,4 @@
-package org.openbw.androidtest;
+package org.openscbw.android;
 
 import android.os.*;
 import java.io.*;
@@ -64,7 +64,7 @@ public final class NativeMissionExportInstrumentation extends NativeInstrumentat
     Bundle result=new Bundle();
     try {
       output=new File(getTargetContext().getExternalFilesDir(null),"native-mission-export");output.mkdirs();
-      recordPackageHashes();report.put("version",getTargetContext().getPackageManager().getPackageInfo("org.openbw.androidtest",0).versionName);report.put("android",Build.VERSION.RELEASE);
+      recordPackageHashes();report.put("version",getTargetContext().getPackageManager().getPackageInfo("org.openscbw.android",0).versionName);report.put("android",Build.VERSION.RELEASE);
       report.put("abi",Build.SUPPORTED_ABIS[0]);report.put("originalGameAssets",false);
       new Random(31).nextBytes(map);new Random(32).nextBytes(voice);
       File inputs=new File(output,"inputs"),cache=new File(output,"cache");inputs.mkdirs();cache.mkdirs();

@@ -24,7 +24,7 @@ result = subprocess.run([str(root/'build-native/host/native-controls80'), str(a.
 print(result.stdout, end='')
 print(result.stderr, file=sys.stderr, end='')
 result.check_returncode()
-files = ['patches/native-controls80.patch', 'native/runtime.cpp', 'tests/native_controls80.cpp', 'tests/run_controls80.py']
+files = ['OpenSCBW_Core/patches/native-controls80.patch', 'OpenSCBW_Core/native/runtime.cpp', 'tests/native_controls80.cpp', 'tests/run_controls80.py']
 report = {
     'passed': True,
     'physicalAndroid': False,

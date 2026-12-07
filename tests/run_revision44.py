@@ -5,7 +5,7 @@ import concurrent.futures,hashlib,json,subprocess,sys,re
 root=Path(__file__).resolve().parents[1];data=Path(sys.argv[1]).resolve();maps=Path(sys.argv[2]).resolve()
 exe=root/'build-native/host/native-revision44';logs=root/'build-native/revision44-results';logs.mkdir(exist_ok=True)
 (root/'build-native/revision41-fixtures').mkdir(exist_ok=True)
-weave=root/'app/src/main/assets/native/weave.scx'
+weave=root/'OpenSCBW_Android/app/src/main/assets/native/weave.scx'
 cases=[(mode,weave,[mode])for mode in ['commands','visibility','placement','cards','merging','cargo','warnings','retired']]
 cases += [(mode,weave,[mode])for mode in ['sounds44','alerts44','ui44','nuke44','cloak44']]
 cases += [('web44',root/'build-native/missions42/expzerg07.mpq',['web44'])]
@@ -36,7 +36,7 @@ def run(case):
  except subprocess.TimeoutExpired:result={'name':name,'passed':False,'error':'Timed out'}
  print(('PASS 'if result['passed']else 'FAIL ')+name,flush=True);return result
 with concurrent.futures.ThreadPoolExecutor(max_workers=3)as pool:results=list(pool.map(run,cases))
-paths=['native/runtime.cpp','native/save_state.h','scripts/prepare_native.py','tests/build_native_host.py','tests/native_revision41.cpp','tests/native_revision42.cpp','tests/native_revision43.cpp','tests/native_revision44.cpp','tests/run_revision44.py']+[str(p.relative_to(root))for p in sorted((root/'patches').glob('*.patch'))]
+paths=['OpenSCBW_Core/native/runtime.cpp','OpenSCBW_Core/native/save_state.h','scripts/prepare_native.py','tests/build_native_host.py','tests/native_revision41.cpp','tests/native_revision42.cpp','tests/native_revision43.cpp','tests/native_revision44.cpp','tests/run_revision44.py']+[str(p.relative_to(root))for p in sorted((root/'OpenSCBW_Core/patches').glob('*.patch'))]
 sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 report={'passed':all(r['passed']for r in results),'cases':results,'originalCoreAssets':True,'resourceAssistance':False,'passiveHumanHealedDuringLongAiTests':True,'missionCount':sum(n['name'].startswith('mission-')for n in results),'missionFrames':2400,'fullPlaythrough':False,'sourceSha256':{p:sha(root/p)for p in paths},'hostExecutableSha256':sha(exe)}
 (root/'validation/native-revision44-host-v44.json').write_text(json.dumps(report,indent=2)+'\n');sys.exit(0 if report['passed']else 1)

@@ -1,4 +1,4 @@
-package org.openbw.androidtest;
+package org.openscbw.android;
 import java.io.*;
 
 /** Exercise the production importer with a locally supplied original archive. */

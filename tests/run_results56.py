@@ -7,7 +7,7 @@ r=Path(__file__).resolve().parents[1];b=r/'build-native/results56';b.mkdir(paren
 assets=r/'build-native/assets56';assets.mkdir(exist_ok=True)
 data=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else r/'build-native/game-data'
 extract=b/'extract-interface'
-subprocess.run([os.environ.get('CXX','g++'),'-std=c++17','-O0','-I'+str(r/'native-engine'),str(r/'tests/extract_interface46.cpp'),'-o',str(extract)],check=True,capture_output=True)
+subprocess.run([os.environ.get('CXX','g++'),'-std=c++17','-O0','-I'+str(r/'OpenSCBW_Core/native-engine'),str(r/'tests/extract_interface46.cpp'),'-o',str(extract)],check=True,capture_output=True)
 names=['rez/gluscore.bin','rez/glucustm.bin']
 for key in ('tv','td','zv','zd','pv','pd'):
  names += ['glue/pal'+key+'/'+n+'.pcx'for n in ('backgnd','tfont','teffect')]
@@ -45,9 +45,9 @@ sources={
 'android/graphics/PorterDuff.java':'''package android.graphics;public class PorterDuff{public enum Mode{DST_IN}}''',
 'android/graphics/PorterDuffXfermode.java':'''package android.graphics;public class PorterDuffXfermode{public PorterDuffXfermode(PorterDuff.Mode m){}}''',
 'android/graphics/ColorMatrixColorFilter.java':'''package android.graphics;public class ColorMatrixColorFilter{public ColorMatrixColorFilter(float[]m){}}''',
-'org/openbw/androidtest/NativeBridge.java':'''package org.openbw.androidtest;import android.graphics.*;import java.nio.file.*;final class NativeBridge{static Path root;static byte[] asset(int i,String name){try{return Files.readAllBytes(root.resolve(name));}catch(Exception e){return null;}}static int[] movieOpen(byte[]b,boolean a){throw new UnsupportedOperationException();}static int[] movieOpenAsset(int s,String p,boolean a){throw new UnsupportedOperationException();}static void movieFrame(int i,double t,boolean l,Bitmap b){}static void movieClose(int i){}}''',
-'org/openbw/androidtest/NativeHud.java':'''package org.openbw.androidtest;final class NativeHud{static int number(String[]s,int i,int d){try{return Integer.parseInt(s[i]);}catch(Exception e){return d;}}}''',
-'org/openbw/androidtest/Results46Harness.java':'''package org.openbw.androidtest;
+'org/openscbw/android/NativeBridge.java':'''package org.openscbw.android;import android.graphics.*;import java.nio.file.*;final class NativeBridge{static Path root;static byte[] asset(int i,String name){try{return Files.readAllBytes(root.resolve(name));}catch(Exception e){return null;}}static int[] movieOpen(byte[]b,boolean a){throw new UnsupportedOperationException();}static int[] movieOpenAsset(int s,String p,boolean a){throw new UnsupportedOperationException();}static void movieFrame(int i,double t,boolean l,Bitmap b){}static void movieClose(int i){}}''',
+'org/openscbw/android/NativeHud.java':'''package org.openscbw.android;final class NativeHud{static int number(String[]s,int i,int d){try{return Integer.parseInt(s[i]);}catch(Exception e){return d;}}}''',
+'org/openscbw/android/Results46Harness.java':'''package org.openscbw.android;
 import android.graphics.*;import javax.imageio.ImageIO;import java.nio.file.*;
 public class Results46Harness {
  static void check(boolean b,String s){if(!b)throw new AssertionError(s);}
@@ -87,10 +87,10 @@ public class Results46Harness {
 }
 for name,text in sources.items():
  p=b/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(text)
-real=[r/'app/src/main/java/org/openbw/androidtest'/f for f in ['NativeArt.java','NativeResults.java','NativeGlue.java']]
+real=[r/'OpenSCBW_Android/app/src/main/java/org/openscbw/android'/f for f in ['NativeArt.java','NativeResults.java','NativeGlue.java']]
 subprocess.run(['java','-jar',str(r/'.tools/ecj.jar'),'-source','1.8','-target','1.8','-proc:none','-d',str(b/'classes'),*[str(b/n)for n in sources],*map(str,real)],check=True,capture_output=True)
-p=subprocess.run(['java','-Djava.awt.headless=true','-cp',str(b/'classes'),'org.openbw.androidtest.Results46Harness',str(r/'build-native/assets56'),str(b)],capture_output=True,text=True)
+p=subprocess.run(['java','-Djava.awt.headless=true','-cp',str(b/'classes'),'org.openscbw.android.Results46Harness',str(r/'build-native/assets56'),str(b)],capture_output=True,text=True)
 print(p.stdout+p.stderr);p.check_returncode()
-paths=real+[Path(__file__),r/'app/src/main/java/org/openbw/androidtest/NativeSurface.java',r/'tests/extract_interface46.cpp']
+paths=real+[Path(__file__),r/'OpenSCBW_Android/app/src/main/java/org/openscbw/android/NativeSurface.java',r/'tests/extract_interface46.cpp']
 report={'passed':True,'physicalAndroid':False,'canvas':'AWT compatibility shim; actual NativeArt/NativeGlue/NativeResults classes; alpha-composition rounding tolerance 1/255','fontFixture':'Supplied core FONT entries require fallback; synthetic glyph verifies original tint transparency', 'outcomeThemes':6,'tabRenders':24,'sourceSha256':{str(p.relative_to(r)):hashlib.sha256(p.read_bytes()).hexdigest()for p in paths}}
 (r/'validation/native-results-host-v56.json').write_text(json.dumps(report,indent=2)+'\n')

@@ -14,8 +14,8 @@ OUT.mkdir(parents=True, exist_ok=True)
 REPORT = ROOT / 'validation/replay-campaign11.json'
 
 def inputs():
-    paths = list((ROOT / 'native').rglob('*.h')) + list((ROOT / 'native').rglob('*.cpp'))
-    paths += list((ROOT / 'native-engine').rglob('*.h'))
+    paths = list((ROOT / 'OpenSCBW_Core/native').rglob('*.h')) + list((ROOT / 'OpenSCBW_Core/native').rglob('*.cpp'))
+    paths += list((ROOT / 'OpenSCBW_Core/native-engine').rglob('*.h'))
     paths += [ROOT / name for name in ('tests/native_replay82.cpp', 'tests/native_replay81.cpp',
               'tests/build_native_host.py', 'tests/run_replay_campaign11.py', 'scripts/prepare_native.py')]
     return {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(set(paths))}
@@ -25,7 +25,7 @@ subprocess.run(['python3', 'tests/build_native_host.py', 'replay82', '--skip-pre
 with (OUT / 'native.log').open('w') as log:
     subprocess.run([str(ROOT / 'build-native/host/native-replay82'),
                     str(ROOT / 'build-native/reign79/core'),
-                    str(ROOT / 'app/src/main/assets/native/weave.scx'), str(OUT / 'replay-frame.ppm')],
+                    str(ROOT / 'OpenSCBW_Android/app/src/main/assets/native/weave.scx'), str(OUT / 'replay-frame.ppm')],
                    cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=420)
 lines = (OUT / 'native.log').read_text().splitlines()
 assert any('checks in 3 replay seek scenarios' in line for line in lines), 'Incomplete seek test'

@@ -40,7 +40,7 @@ stubs={
  public void close(){done.countDown();}
 }''',
 'android/net/wifi/WifiManager.java': 'public class WifiManager {public boolean isWifiEnabled(){return true;}}',
-'org/openbw/androidtest/MainActivity.java': '''public class MainActivity extends android.content.Context {
+'org/openscbw/android/MainActivity.java': '''public class MainActivity extends android.content.Context {
  final java.util.Set<String> granted=new java.util.HashSet<String>();String[] requested=new String[0];int requests,enableRequests,visibleRequests,serviceCalls;
  final android.bluetooth.BluetoothManager bluetooth=new android.bluetooth.BluetoothManager();
  public int checkSelfPermission(String p){return granted.contains(p)?0:-1;}
@@ -52,12 +52,12 @@ stubs={
 }
 for path,body in stubs.items():
  p=b/'src'/path;p.parent.mkdir(parents=True,exist_ok=True);p.write_text('package '+str(pathlib.PurePosixPath(path).parent).replace('/','.')+';\n'+body+'\n')
-src=r/'app/src/main/java/org/openbw/androidtest';files=[src/n for n in ['NativeNearby.java','LocalPermissions.java','NearbyProtocol.java','LocalTransport.java']]+[r/'tests/LocalPermissionsTest.java']
+src=r/'OpenSCBW_Android/app/src/main/java/org/openscbw/android';files=[src/n for n in ['NativeNearby.java','LocalPermissions.java','NearbyProtocol.java','LocalTransport.java']]+[r/'tests/LocalPermissionsTest.java']
 android=r/'.tools/android-35/android.jar'
 subprocess.run(['java','-jar',str(r/'.tools/ecj.jar'),'-source','1.8','-target','1.8','-proc:none','-nowarn','-classpath',str(android),'-d',str(b/'classes'),*map(str,files),*map(str,(b/'src').rglob('*.java'))],check=True)
-run=subprocess.run(['java','-cp',str(b/'classes')+':'+str(android),'org.openbw.androidtest.LocalPermissionsTest'],capture_output=True,text=True,timeout=30)
+run=subprocess.run(['java','-cp',str(b/'classes')+':'+str(android),'org.openscbw.android.LocalPermissionsTest'],capture_output=True,text=True,timeout=30)
 print(run.stdout,run.stderr);run.check_returncode()
-ns='{http://schemas.android.com/apk/res/android}';manifest=r/'app/src/main/AndroidManifest.xml'
+ns='{http://schemas.android.com/apk/res/android}';manifest=r/'OpenSCBW_Android/app/src/main/AndroidManifest.xml'
 declared={p.get(ns+'name'):p for p in ET.parse(manifest).getroot().findall('uses-permission')}
 for p in ['ACCESS_COARSE_LOCATION','ACCESS_FINE_LOCATION']:assert declared['android.permission.'+p].get(ns+'maxSdkVersion')=='32'
 for p in ['BLUETOOTH_SCAN','NEARBY_WIFI_DEVICES']:assert declared['android.permission.'+p].get(ns+'usesPermissionFlags')=='neverForLocation'

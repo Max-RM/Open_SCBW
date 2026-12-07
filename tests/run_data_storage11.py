@@ -2,10 +2,10 @@
 """Exercise verified import-only relocation and failures without Android/storage mocks."""
 from pathlib import Path
 import hashlib,json,os,subprocess,tempfile
-r=Path(__file__).resolve().parents[1];src=r/'app/src/main/java/org/openbw/androidtest'
+r=Path(__file__).resolve().parents[1];src=r/'OpenSCBW_Android/app/src/main/java/org/openscbw/android'
 with tempfile.TemporaryDirectory(prefix='stardroid-storage-') as tmp:
  b=Path(tmp)
- h=b/'StorageTest.java';h.write_text(r'''package org.openbw.androidtest;
+ h=b/'StorageTest.java';h.write_text(r'''package org.openscbw.android;
 import java.io.*;import java.nio.file.*;import java.util.*;import java.util.concurrent.*;import java.util.concurrent.atomic.*;
 public class StorageTest{
  static int checks;static void check(boolean b,String why){checks++;if(!b)throw new AssertionError(why);}
@@ -48,7 +48,7 @@ public class StorageTest{
  javac=str(java_home/'bin/javac') if (java_home/'bin/javac').exists() else 'javac'
  java=str(java_home/'bin/java') if (java_home/'bin/java').exists() else 'java'
  subprocess.run([javac,'-d',str(b),str(h),str(src/'ImportedDataMove.java'),str(src/'CampaignCatalog.java'),str(src/'GameDataOperation.java')],check=True)
- result=subprocess.run([java,'-cp',str(b),'org.openbw.androidtest.StorageTest',str(b/'fixtures')],text=True,capture_output=True,check=True);print(result.stdout,end='')
+ result=subprocess.run([java,'-cp',str(b),'org.openscbw.android.StorageTest',str(b/'fixtures')],text=True,capture_output=True,check=True);print(result.stdout,end='')
  activity=(src/'MainActivity.java').read_text()
  def method(signature):
   at=activity.index(signature);end=activity.index('{',at);depth=1;end+=1
@@ -57,7 +57,7 @@ public class StorageTest{
    elif activity[end]=='}':depth-=1
    end+=1
   return activity[at:end]
- ui=b/'StorageLifecycleTest.java';ui.write_text("""package org.openbw.androidtest;
+ ui=b/'StorageLifecycleTest.java';ui.write_text("""package org.openscbw.android;
 public class StorageLifecycleTest {
  static void check(boolean value,String message){if(!value)throw new AssertionError(message);}
  static class GameDataStorage {static boolean available(Host host){return host.card;}}
@@ -78,18 +78,18 @@ public class StorageLifecycleTest {
  }
 } """)
  subprocess.run([javac,'-cp',str(b),'-d',str(b),str(ui)],check=True)
- lifecycle=subprocess.run([java,'-cp',str(b),'org.openbw.androidtest.StorageLifecycleTest'],text=True,capture_output=True,check=True);print(lifecycle.stdout,end='')
+ lifecycle=subprocess.run([java,'-cp',str(b),'org.openscbw.android.StorageLifecycleTest'],text=True,capture_output=True,check=True);print(lifecycle.stdout,end='')
  assert 'if (ready() && !busy()) startTitle();' in activity
  assert 'if(busy())showHome();' in method('protected void onResume()')
  android_jar=r/'.tools/android-35/android.jar'
- stub=b/'BuildConfig.java';stub.write_text('package org.openbw.androidtest; final class BuildConfig {static final String VERSION_NAME="1.1"; static final int VERSION_CODE=83;}')
+ stub=b/'BuildConfig.java';stub.write_text('package org.openscbw.android; final class BuildConfig {static final String VERSION_NAME="1.1"; static final int VERSION_CODE=83;}')
  android_compile=subprocess.run([javac,'-source','8','-target','8','-encoding','UTF-8','-cp',str(android_jar),'-d',str(b/'android'),str(stub),*map(str,sorted(src.glob('*.java')))],text=True,capture_output=True)
  if android_compile.returncode:print(android_compile.stdout+android_compile.stderr)
  android_compile.check_returncode()
  print('PASS Android SDK 35 compilation of all production Java classes (Java 8 target)')
- rows=[line.split('\t') for line in (r/'app/src/main/assets/native/ui-languages.tsv').read_text().splitlines() if line and not line.startswith('#')]
+ rows=[line.split('\t') for line in (r/'OpenSCBW_Android/app/src/main/assets/native/ui-languages.tsv').read_text().splitlines() if line and not line.startswith('#')]
  assert all(len(row)==5 and all(row) for row in rows)
  for key in ['Game data storage','Internal storage','SD card','Change data storage','Move game data','Moving game data…','Game data moved.']:
   row=next(row for row in rows if row[0]==key);assert all(value!=key for value in row[1:]),key
- names=['app/src/main/java/org/openbw/androidtest/GameDataOperation.java','app/src/main/java/org/openbw/androidtest/ImportedDataMove.java','app/src/main/java/org/openbw/androidtest/GameDataStorage.java','app/src/main/java/org/openbw/androidtest/MainActivity.java','app/src/main/java/org/openbw/androidtest/NativeSurface.java','app/src/main/assets/native/ui-languages.tsv','tests/run_data_storage11.py']
+ names=['OpenSCBW_Android/app/src/main/java/org/openscbw/android/GameDataOperation.java','OpenSCBW_Android/app/src/main/java/org/openscbw/android/ImportedDataMove.java','OpenSCBW_Android/app/src/main/java/org/openscbw/android/GameDataStorage.java','OpenSCBW_Android/app/src/main/java/org/openscbw/android/MainActivity.java','OpenSCBW_Android/app/src/main/java/org/openscbw/android/NativeSurface.java','OpenSCBW_Android/app/src/main/assets/native/ui-languages.tsv','tests/run_data_storage11.py']
  (r/'validation/data-storage11.json').write_text(json.dumps({'passed':True,'physicalSdCardTested':False,'androidSdk35JavaCompile':True,'storageTranslations':'en, ru, de, es, fr','scope':'Pure Java verified migration, real filesystem; Android integration checked separately by Android SDK Java compilation','result':result.stdout.strip(),'lifecycle':lifecycle.stdout.strip(),'sourceSha256':{n:hashlib.sha256((r/n).read_bytes()).hexdigest()for n in names}},indent=2)+'\n')

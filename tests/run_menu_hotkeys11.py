@@ -6,7 +6,7 @@ No physical Android/device coverage is claimed.
 """
 from pathlib import Path
 import ast, hashlib, json, os, re, shutil, struct, subprocess
-r=Path(__file__).resolve().parents[1];src=r/'app/src/main/java/org/openbw/androidtest'
+r=Path(__file__).resolve().parents[1];src=r/'OpenSCBW_Android/app/src/main/java/org/openscbw/android'
 b=r/'build-native/menu-hotkeys11';b.mkdir(parents=True,exist_ok=True)
 jdk=r/'.tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64/bin'
 if (jdk/'javac').is_file():os.environ['PATH']=str(jdk)+os.pathsep+os.environ['PATH']
@@ -39,12 +39,12 @@ for node in ast.parse((r/'tests/run_gamepad81.py').read_text()).body:
  if active:
   if isinstance(node,ast.Assign)and any(isinstance(t,ast.Name)and t.id=='harness'for t in node.targets):break
   exec(compile(ast.Module(body=[node],type_ignores=[]),'<menu Canvas shim>','exec'),globals())
-sources.pop('org/openbw/androidtest/MapScroll79Test.java',None)
-sources['org/openbw/androidtest/NativeBridge.java']='''package org.openbw.androidtest;import java.nio.file.*;import android.graphics.*;
+sources.pop('org/openscbw/android/MapScroll79Test.java',None)
+sources['org/openscbw/android/NativeBridge.java']='''package org.openscbw.android;import java.nio.file.*;import android.graphics.*;
 class NativeBridge{static Path root;static byte[]asset(int slot,String name){try{return Files.readAllBytes(root.resolve(String.valueOf(slot)).resolve(name));}catch(Exception e){return null;}}
 static byte[]archiveText(String path){return null;}static int[]movieOpen(byte[]b,boolean a){throw new UnsupportedOperationException();}static int[]movieOpenAsset(int s,String p,boolean a){throw new UnsupportedOperationException();}static void movieFrame(int i,double t,boolean l,Bitmap b){}static void movieClose(int i){}
 }'''
-sources['org/openbw/androidtest/MenuHotkeys11Test.java']=r'''package org.openbw.androidtest;
+sources['org/openscbw/android/MenuHotkeys11Test.java']=r'''package org.openscbw.android;
 import android.graphics.*;import java.nio.file.*;import java.util.*;import javax.imageio.ImageIO;
 public class MenuHotkeys11Test {
  static int checks,renders,labels,highlighted;
@@ -156,7 +156,7 @@ for name,text in sources.items():
  target=b/name;target.parent.mkdir(parents=True,exist_ok=True);target.write_text(text)
 real=[src/n for n in ['NativeArt.java','NativeGlue.java','MenuLabels.java','ClassicFontCipher.java','GameLanguage.java','PortText.java']]
 subprocess.run(['javac','-d',str(b/'classes'),*[str(b/n)for n in sources],*map(str,real)],check=True)
-result=subprocess.run(['java','-Djava.awt.headless=true','-cp',str(b/'classes'),'org.openbw.androidtest.MenuHotkeys11Test',str(assets),str(b),str(r/'app/src/main/assets/native/ui-languages.tsv')],capture_output=True,text=True)
+result=subprocess.run(['java','-Djava.awt.headless=true','-cp',str(b/'classes'),'org.openscbw.android.MenuHotkeys11Test',str(assets),str(b),str(r/'OpenSCBW_Android/app/src/main/assets/native/ui-languages.tsv')],capture_output=True,text=True)
 print(result.stdout+result.stderr,end='');result.check_returncode()
-files=real+[r/'app/src/main/assets/native/ui-languages.tsv',Path(__file__)]
+files=real+[r/'OpenSCBW_Android/app/src/main/assets/native/ui-languages.tsv',Path(__file__)]
 (r/'validation/menu-hotkeys11.json').write_text(json.dumps({'passed':True,'physicalAndroid':False,'canvas':'AWT shim; production NativeGlue/NativeArt methods; actual imported BIN and FONT/font.gid assets; movie boundary stubbed','result':result.stdout.strip(),'sourceSha256':{str(p.relative_to(r)):hashlib.sha256(p.read_bytes()).hexdigest()for p in files}},indent=2)+'\n')

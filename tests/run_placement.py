@@ -25,7 +25,7 @@ if not args.skip_build:
     subprocess.run([sys.executable, str(ROOT / 'tests/build_native_host.py'), 'placement', '--asan'],
                    cwd=ROOT, check=True)
 env = dict(os.environ, ASAN_OPTIONS='detect_leaks=0:abort_on_error=1:symbolize=1')
-map_file = ROOT / 'app/src/main/assets/native/weave.scx'
+map_file = ROOT / 'OpenSCBW_Android/app/src/main/assets/native/weave.scx'
 
 
 def run(binary, case, label):
@@ -53,8 +53,8 @@ assert 'AddressSanitizer:' not in result.stdout, result.stdout[-10000:]
 counts = re.search(r'building_types=(\d+) PASS mode=all rectangle_cases=(\d+) ghost_cases=(\d+) rendered_frames=(\d+)', result.stdout)
 assert counts, result.stdout[-10000:]
 source_files = ['tests/native_placement.cpp', 'tests/run_placement.py', 'tests/build_native_host.py',
-                'scripts/prepare_native.py', 'patches/native-placement68.patch', 'patches/native-scroll69.patch', 'native/runtime.cpp',
-                'native/generated/wasm_main.cpp', 'native/generated/wasm_backend.cpp']
+                'scripts/prepare_native.py', 'OpenSCBW_Core/patches/native-placement68.patch', 'OpenSCBW_Core/patches/native-scroll69.patch', 'OpenSCBW_Core/native/runtime.cpp',
+                'OpenSCBW_Core/native/generated/wasm_main.cpp', 'OpenSCBW_Core/native/generated/wasm_backend.cpp']
 report = {
     'passed': True, 'version': '1.0', 'versionCode': 69,
     'baseline': baseline,
@@ -73,7 +73,7 @@ report = {
     'physicalDeviceTested': False,
     'limitations': 'Host rendering and memory checks. Samsung crash-site behavior reproduced; post-fix Android device play and the separate Vivo closure remain unverified.',
     'sourceSha256': {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in source_files},
-    'preparedUiSha256': hashlib.sha256((ROOT / 'native-engine/ui/ui.h').read_bytes()).hexdigest(),
+    'preparedUiSha256': hashlib.sha256((ROOT / 'OpenSCBW_Core/native-engine/ui/ui.h').read_bytes()).hexdigest(),
     'testBinarySha256': hashlib.sha256(binary.read_bytes()).hexdigest(),
 }
 if args.baseline_binary:

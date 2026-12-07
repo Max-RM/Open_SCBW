@@ -1,4 +1,4 @@
-package org.openbw.androidtest;
+package org.openscbw.android;
 
 import android.app.Activity;
 import android.content.Intent;
@@ -26,7 +26,7 @@ public final class NativePolishInstrumentation extends NativeInstrumentation {
     try {
       output = new File(getTargetContext().getFilesDir(), "native-polish"); output.mkdirs();
       for (File old : output.listFiles()) old.delete();
-      report.put("version", getTargetContext().getPackageManager().getPackageInfo("org.openbw.androidtest", 0).versionName);
+      report.put("version", getTargetContext().getPackageManager().getPackageInfo("org.openscbw.android", 0).versionName);
       report.put("android", Build.VERSION.RELEASE); report.put("abi", Build.SUPPORTED_ABIS[0]);
       recordPackageHashes();
       MainActivity activity = (MainActivity) startActivitySync(new Intent(getTargetContext(), MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));

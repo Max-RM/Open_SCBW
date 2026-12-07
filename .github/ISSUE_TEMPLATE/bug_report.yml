@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a reproducible StarDroid problem.
+description: Report a reproducible OpenSCBW (StarCraft) problem.
 title: "[Bug] "
 body:
   - type: textarea

@@ -6,7 +6,7 @@ Uses locally imported classic archives; never packages their contents.
 from pathlib import Path
 import hashlib,json,struct,subprocess,sys
 r=Path(__file__).resolve().parents[1];out=r/'build-native/nukes11';out.mkdir(parents=True,exist_ok=True)
-archives=r.parent/'reign-data';core=r/'build-native/reign79/core';stage=r/'native-engine'
+archives=r.parent/'reign-data';core=r/'build-native/reign79/core';stage=r/'OpenSCBW_Core/native-engine'
 def sha(b):return hashlib.sha256(b).hexdigest()
 def extract(archive,path,name):
  dest=out/name
@@ -19,7 +19,7 @@ def sections(b):
   result[tag]=result.get(tag,b'')+b[pos:pos+n];pos+=n
  return result
 inventory=[];dylarian=None
-for m in json.loads((r/'app/src/main/assets/native/missions.json').read_text()):
+for m in json.loads((r/'OpenSCBW_Android/app/src/main/assets/native/missions.json').read_text()):
  b=extract('BroodWar.mpq' if m['game']=='broodwar' else 'StarCraft.mpq',m['prefix']+'staredit/scenario.chk',m['id']+'.chk');s=sections(b)
  u=s[b'UNIT'];assert len(u)%36==0
  silos=[{'owner':u[p+16],'x':struct.unpack_from('<H',u,p+4)[0],'y':struct.unpack_from('<H',u,p+6)[0]}for p in range(0,len(u),36)if struct.unpack_from('<H',u,p+8)[0]==108]
@@ -33,14 +33,14 @@ assert any(a[7]==48 and a[4:7]==(0,6,231) for a in actions(49))
 assert any(a[7]==7 and a[1]==218 for a in actions(49))
 print('PASS all 64 original mission silo inventory; Dylarian TB2B startup and unchanged building handover verified')
 if '--skip-build' not in sys.argv:
- subprocess.run(['gcc','-O2','-c',str(r/'vendor/libsmacker/smacker.c'),'-o',str(out/'smacker.o')],check=True)
+ subprocess.run(['gcc','-O2','-c',str(r/'OpenSCBW_Core/vendor/libsmacker/smacker.c'),'-o',str(out/'smacker.o')],check=True)
  cmd=['g++','-std=c++17','-O0','-g0','-ffunction-sections','-fdata-sections','-Wl,--gc-sections','-pthread','-DOPENBW_ENABLE_UI','-DOPENBW_NO_SDL_IMAGE','-DOPENBW_NO_SDL_MIXER']
  cmd+=['-I'+str(p)for p in(stage,stage/'ui',stage/'web')]
- cmd+=[str(r/'tests/native_nukes11.cpp'),str(r/'native/generated/wasm_backend.cpp'),str(out/'smacker.o'),'-o',str(out/'test')]
+ cmd+=[str(r/'tests/native_nukes11.cpp'),str(r/'OpenSCBW_Core/native/generated/wasm_backend.cpp'),str(out/'smacker.o'),'-o',str(out/'test')]
  subprocess.run(cmd,check=True)
-run=subprocess.run([str(out/'test'),str(core),str(archives/'BroodWar.mpq'),str(r/'app/src/main/assets/native/weave.scx')],cwd=r,capture_output=True,text=True)
+run=subprocess.run([str(out/'test'),str(core),str(archives/'BroodWar.mpq'),str(r/'OpenSCBW_Android/app/src/main/assets/native/weave.scx')],cwd=r,capture_output=True,text=True)
 (out/'test.log').write_text(run.stdout+run.stderr);print(run.stdout+run.stderr,end='');run.check_returncode()
-files=['patches/native-nukes11.patch','tests/native_nukes11.cpp','tests/run_nukes11.py']
+files=['OpenSCBW_Core/patches/native-nukes11.patch','tests/native_nukes11.cpp','tests/run_nukes11.py']
 report={'passed':True,'version':'1.1','physicalAndroid':False,'fullPlaythrough':False,
  'scope':'Original Dylarian startup, controlled platform-B condition activation, original handover, real Ghost command and explosion; isolated shared production/transfer regression on custom Weave map.',
  'checks':[x for x in run.stdout.splitlines()if x.startswith('PASS')],

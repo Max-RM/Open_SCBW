@@ -48,7 +48,7 @@ for name in ['aapt2', 'aapt', 'zipalign', 'apksigner', 'd8']:
     (BT / name).chmod(0o755)
 if BUILD.exists(): shutil.rmtree(BUILD)
 for d in [BUILD, BUILD / 'classes', BUILD / 'dex', OUT]: d.mkdir(parents=True, exist_ok=True)
-MAIN = ROOT / 'app/src/main'
+MAIN = ROOT / 'OpenSCBW_Android/app/src/main'
 # Only native resources enter this APK. Legacy web sources remain in the source
 # archive for history; no HTML, JavaScript, WASM or WebView is shipped.
 if '--skip-engine' not in sys.argv:

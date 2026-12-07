@@ -4,7 +4,7 @@ from pathlib import Path
 import array, hashlib, json, math, struct, subprocess, sys, wave
 r=Path(__file__).resolve().parents[1]
 out=r/'build-native/rescue11';out.mkdir(parents=True,exist_ok=True)
-archives=r.parent/'reign-data';core=r/'build-native/reign79/core';stage=r/'native-engine'
+archives=r.parent/'reign-data';core=r/'build-native/reign79/core';stage=r/'OpenSCBW_Core/native-engine'
 def sha(data):return hashlib.sha256(data).hexdigest()
 def extract(archive,entry,name):
  p=out/name
@@ -44,7 +44,7 @@ def cue_actions(chunks):
 # Check all original campaigns for deliberately authored rescue cues, without
 # replacing them with an inferred race. Normal passive rescue is tested below.
 inventory=[];reign=None
-for mission in json.loads((r/'app/src/main/assets/native/missions.json').read_text()):
+for mission in json.loads((r/'OpenSCBW_Android/app/src/main/assets/native/missions.json').read_text()):
  archive='BroodWar.mpq' if mission['game']=='broodwar' else 'StarCraft.mpq'
  chk=extract(archive,mission['prefix']+'staredit/scenario.chk',mission['id']+'.chk')
  raw=chk.read_bytes();chunks=sections(raw);cues=cue_actions(chunks)
@@ -71,12 +71,12 @@ assert correlation>.99999
 assert len(pcm(files['Z']))!=len(b) and len(pcm(files['P']))!=len(b)
 print(f'PASS authored Terran WAV identity: {len(b)} PCM frames, correlation={correlation:.12f}')
 if '--skip-build' not in sys.argv:
- subprocess.run(['gcc','-O2','-c',str(r/'vendor/libsmacker/smacker.c'),'-o',str(out/'smacker.o')],check=True)
+ subprocess.run(['gcc','-O2','-c',str(r/'OpenSCBW_Core/vendor/libsmacker/smacker.c'),'-o',str(out/'smacker.o')],check=True)
  cmd=['g++','-std=c++17','-O0','-g0','-ffunction-sections','-fdata-sections','-Wl,--gc-sections','-pthread','-DOPENBW_ENABLE_UI','-DOPENBW_NO_SDL_IMAGE','-DOPENBW_NO_SDL_MIXER']
  cmd+=['-I'+str(p)for p in(stage,stage/'ui',stage/'web')]
- cmd+=[str(r/'tests/native_rescue_sound11.cpp'),str(r/'native/generated/wasm_backend.cpp'),str(out/'smacker.o'),'-o',str(out/'test')]
+ cmd+=[str(r/'tests/native_rescue_sound11.cpp'),str(r/'OpenSCBW_Core/native/generated/wasm_backend.cpp'),str(out/'smacker.o'),'-o',str(out/'test')]
  subprocess.run(cmd,check=True)
-run=subprocess.run([str(out/'test'),str(core),str(r/'app/src/main/assets/native/weave.scx'),str(archives/'BroodWar.mpq'),str(authored)],text=True,capture_output=True,cwd=r)
+run=subprocess.run([str(out/'test'),str(core),str(r/'OpenSCBW_Android/app/src/main/assets/native/weave.scx'),str(archives/'BroodWar.mpq'),str(authored)],text=True,capture_output=True,cwd=r)
 print(run.stdout+run.stderr,end='');run.check_returncode()
 source=['tests/native_rescue_sound11.cpp','tests/run_rescue_sound11.py']
 report={'passed':True,'version':'1.1','productionChangeRequired':False,'originalMissionBehaviorPreserved':True,

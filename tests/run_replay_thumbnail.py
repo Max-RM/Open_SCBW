@@ -3,18 +3,18 @@
 from pathlib import Path
 import hashlib,json,subprocess,tempfile
 root=Path(__file__).resolve().parents[1]
-production=root/'app/src/main/java/org/openbw/androidtest/NativeMapPreview.java'
+production=root/'OpenSCBW_Android/app/src/main/java/org/openscbw/android/NativeMapPreview.java'
 sources={
 'android/graphics/Bitmap.java':'''package android.graphics;public class Bitmap {
  public enum Config{ARGB_8888}public final int[]pixels;public final int width,height;
  Bitmap(int[]p,int w,int h){pixels=p;width=w;height=h;}
  public static Bitmap createBitmap(int[]p,int w,int h,Config c){return new Bitmap(p,w,h);}
 }''',
-'org/openbw/androidtest/NativeArt.java':'''package org.openbw.androidtest;class NativeArt {
+'org/openscbw/android/NativeArt.java':'''package org.openscbw.android;class NativeArt {
  static int u16(byte[]b,int p){return (b[p]&255)|(b[p+1]&255)<<8;}
  static int u32(byte[]b,int p){return u16(b,p)|u16(b,p+2)<<16;}
 }''',
-'org/openbw/androidtest/NativeBridge.java':'''package org.openbw.androidtest;class NativeBridge {
+'org/openscbw/android/NativeBridge.java':'''package org.openscbw.android;class NativeBridge {
  static int reads;static boolean missing;
  static byte[]asset(int slot,String name){reads++;if(missing)return null;
   if(name.endsWith(".cv5"))return new byte[52];
@@ -23,7 +23,7 @@ sources={
   byte[]b=new byte[1024];b[28]=40;b[29]=90;b[30]=120;return b;
  }
 }''',
-'org/openbw/androidtest/ReplayThumbnailTest.java':'''package org.openbw.androidtest;
+'org/openscbw/android/ReplayThumbnailTest.java':'''package org.openscbw.android;
 import android.graphics.Bitmap;import java.io.*;import java.util.*;
 public class ReplayThumbnailTest {
  static int checks;static void check(boolean ok,String why){checks++;if(!ok)throw new AssertionError(why);}
@@ -64,7 +64,7 @@ with tempfile.TemporaryDirectory(prefix='stardroid-thumbnail-') as work:
  for name,text in sources.items():
   path=work/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_text(text)
  subprocess.run(['javac','-d',str(work),str(production),*[str(work/n) for n in sources]],check=True)
- result=subprocess.run(['java','-cp',str(work),'org.openbw.androidtest.ReplayThumbnailTest'],capture_output=True,text=True,check=True)
+ result=subprocess.run(['java','-cp',str(work),'org.openscbw.android.ReplayThumbnailTest'],capture_output=True,text=True,check=True)
  print(result.stdout,end='')
 report={'passed':True,'scope':'Production CHK/terrain thumbnail renderer with synthetic original-format tileset tables; no Android device','result':result.stdout.strip(),'sourceSha256':{str(p.relative_to(root)):hashlib.sha256(p.read_bytes()).hexdigest() for p in [production,Path(__file__)]}}
 (root/'validation/replay-thumbnail.json').write_text(json.dumps(report,indent=2)+'\n')

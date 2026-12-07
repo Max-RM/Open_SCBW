@@ -13,13 +13,13 @@ p.add_argument('--skip-prepare',action='store_true');p.add_argument('--skip-buil
 a=p.parse_args();a.core=a.core.resolve();a.starcraft=a.starcraft.resolve();a.broodwar=a.broodwar.resolve()
 out=ROOT/'build-native/campaign-ai81';out.mkdir(parents=True,exist_ok=True)
 if not a.skip_prepare:subprocess.run([sys.executable,str(ROOT/'scripts/prepare_native.py')],cwd=ROOT,check=True)
-source_names=['tests/native_campaign_ai81.cpp','tests/run_campaign_ai81.py','tests/native_mission_extract.cpp','tests/build_native_host.py','scripts/prepare_native.py','app/src/main/assets/native/missions.json']
-source_names+=sorted(str(p.relative_to(ROOT)) for p in (ROOT/'patches').glob('*.patch'))
+source_names=['tests/native_campaign_ai81.cpp','tests/run_campaign_ai81.py','tests/native_mission_extract.cpp','tests/build_native_host.py','scripts/prepare_native.py','OpenSCBW_Android/app/src/main/assets/native/missions.json']
+source_names+=sorted(str(p.relative_to(ROOT)) for p in (ROOT/'OpenSCBW_Core/patches').glob('*.patch'))
 def fingerprints():return {f:hashlib.sha256((ROOT/f).read_bytes()).hexdigest() for f in source_names}
 before=fingerprints()
 if not a.skip_build:subprocess.run([sys.executable,str(ROOT/'tests/build_native_host.py'),'campaign_ai81','--fast','--skip-prepare'],cwd=ROOT,check=True)
 extract=out/'extract'
-subprocess.run(['g++','-std=c++17','-O1','-I'+str(ROOT/'native-engine'),str(ROOT/'tests/native_mission_extract.cpp'),'-o',str(extract)],cwd=ROOT,check=True)
+subprocess.run(['g++','-std=c++17','-O1','-I'+str(ROOT/'OpenSCBW_Core/native-engine'),str(ROOT/'tests/native_mission_extract.cpp'),'-o',str(extract)],cwd=ROOT,check=True)
 def extract_bytes(archive,internal,dest):
  dest.parent.mkdir(parents=True,exist_ok=True)
  run=subprocess.run([str(extract),str(archive),internal,str(dest)],capture_output=True)
@@ -40,7 +40,7 @@ for file,b in enumerate(script_data):
 index.update({'Enmy':None,'Ally':None})
 # Inventory original trigger owners, conditions and AI entry points. This checks
 # source routing; it does not pretend to statically prove every dynamic branch.
-catalog=json.loads((ROOT/'app/src/main/assets/native/missions.json').read_text())
+catalog=json.loads((ROOT/'OpenSCBW_Android/app/src/main/assets/native/missions.json').read_text())
 def metadata(m):
  archive=a.broodwar if m['game']=='broodwar' else a.starcraft
  data=extract_bytes(archive,m['prefix']+'staredit/scenario.chk',out/'maps'/(m['id']+'.chk'))

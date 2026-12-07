@@ -1,4 +1,4 @@
-package org.openbw.androidtest;
+package org.openscbw.android;
 
 import android.app.*;
 import android.content.*;
@@ -221,7 +221,7 @@ public class NativeInstrumentation extends Instrumentation {
       output = new File(getTargetContext().getFilesDir(), "native-validation");
       output.mkdirs();
       for (File old : output.listFiles()) old.delete();
-      report.put("version", getTargetContext().getPackageManager().getPackageInfo("org.openbw.androidtest", 0).versionName);
+      report.put("version", getTargetContext().getPackageManager().getPackageInfo("org.openscbw.android", 0).versionName);
       report.put("android", Build.VERSION.RELEASE);
       report.put("abi", Build.SUPPORTED_ABIS[0]);
       recordPackageHashes();

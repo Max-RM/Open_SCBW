@@ -1,4 +1,4 @@
-# Building StarDroid
+# Building StarCraft (OpenSCBW)
 
 [Back to the project](../README.md)
 
@@ -24,14 +24,14 @@ From the repository root:
 python3 scripts/build.py
 ```
 
-This downloads the pinned tools, prepares the vendored engine with the patches in `patches/`, compiles ARM64 and x86-64 native libraries, stages the APK assets, and builds the Android package. Game MPQs are not required to compile the app and are never bundled by this build.
+This downloads the pinned tools, prepares the vendored engine with the patches in `OpenSCBW_Core/patches/`, compiles ARM64 and x86-64 native libraries, stages the APK assets, and builds the Android package. Game MPQs are not required to compile the app and are never bundled by this build.
 
 Outputs:
 
-- `dist/StarDroid-1.1.1.apk`
+- `dist/StarCraft-<version>.apk`
 - `dist/SHA256SUMS.txt`
 
-The current source version is **1.1.1**, with Android version code **88**. The checked-in ARM64 and x86-64 native libraries match the current engine source and retain build 86/87 gameplay fixes. See `validation/release111.json` and [release verification](QA-1.1.1.md). The application ID remains `org.openbw.androidtest` for compatibility with existing installations and JNI bindings. The installed app name is **StarDroid**.
+The current source version is **1.3.0**, with Android version code **90**. The checked-in native libraries match the current engine source. The application ID is `org.openscbw.android` (renamed from `org.openbw.androidtest`, so imported game data must be imported again). The installed app name is **StarCraft**. Historical reports under `validation/` still describe the older package name.
 
 Use `STARDROID_ANDROID_TOOLS` to select a tool-cache directory. The historical `OPENBW_ANDROID_TOOLS` variable is still accepted. The default is `.tools/` in the repository. The helper writes a local `local.properties` pointing Gradle at the staged SDK.
 
@@ -72,7 +72,7 @@ python3 scripts/build_native_engine.py x86_64 --skip-prepare
 python3 scripts/build_nearby.py --skip-engine --lint
 ```
 
-Run `prepare_native.py` once before building both ABIs. The generated `native-engine/` tree is disposable; change the patch sources instead of editing that tree alone. libsmacker is rebuilt as a separate shared library, so it can be modified and replaced along with a rebuilt app.
+Run `prepare_native.py` once before building both ABIs. The generated `OpenSCBW_Core/native-engine/` tree is disposable; change the patch sources instead of editing that tree alone. libsmacker is rebuilt as a separate shared library, so it can be modified and replaced along with a rebuilt app.
 
 ## Tests and validation
 
@@ -138,26 +138,26 @@ For a change, run checks relevant to that change and test on a real device where
 
 | Path | Purpose |
 | --- | --- |
-| `app/src/main/java/` | Android menus, input, content import, audio, saves, and local networking. |
-| `native/` | C++ runtime, JNI bridge, networking, saves, and Hero Mode. |
-| `patches/` | Changes applied to the pinned upstream engine. |
-| `vendor/` | Pinned engine source archive and libsmacker source. |
-| `native-libs/` | Prebuilt ARM64 and x86-64 shared libraries for faster Android builds. |
+| `OpenSCBW_Android/app/src/main/java/` | Android menus, input, content import, audio, saves, and local networking. |
+| `OpenSCBW_Core/native/` | C++ runtime, JNI bridge, networking, saves, and Hero Mode. |
+| `OpenSCBW_Core/patches/` | Changes applied to the pinned upstream engine. |
+| `OpenSCBW_Core/vendor/` | Pinned engine source archive and libsmacker source. |
+| `OpenSCBW_Android/native-libs/` | Prebuilt shared libraries for the four Android ABIs. |
 | `scripts/` | Build and preparation tools. |
 | `tests/`, `validation/` | Regression harnesses and recorded test results. |
-| `web/`, `app/src/main/assets/game/` | Historical web host, not shipped in the native APK. |
+| `web/`, `OpenSCBW_Android/app/src/main/assets/game/` | Historical web host, not shipped in the native APK. |
 | `docs/` | Player/developer guides, change notes, and hero data. |
 
-The pinned engine revision and archive hash are in [UPSTREAM.json](../UPSTREAM.json). Third-party attribution is in [THIRD_PARTY.md](../THIRD_PARTY.md).
+The pinned engine revision and archive hash are in [UPSTREAM.json](../OpenSCBW_Core/UPSTREAM.json). Third-party attribution is in [THIRD_PARTY.md](../THIRD_PARTY.md).
 
 ## Earlier regression checks
 
-Build 77 introduced `patches/native-polish77.patch`; build 78 applied
+Build 77 introduced `OpenSCBW_Core/patches/native-polish77.patch`; build 78 applied
 `native-polish78.patch` after it. The current stack also includes the campaign,
 unit-name/portrait, fog-target and AI-ability patches for build 79, followed by the
 later fixes through build 86. The checked-in prebuilt libraries match this stack.
 Nearby simulation version 87 rejects incompatible older builds. UI strings are in the five-column UTF-8
-`app/src/main/assets/native/ui-languages.tsv` file. Imported game strings use
+`OpenSCBW_Android/app/src/main/assets/native/ui-languages.tsv` file. Imported game strings use
 Windows-1251 for the detected Russian installation and Windows-1252 otherwise.
 
 See [VALIDATION.md](../VALIDATION.md) for actual results and limitations. With your
@@ -166,11 +166,11 @@ own game archives, run:
 ```sh
 python3 scripts/prepare_native.py
 python3 tests/build_native_host.py revision77 --fast --skip-prepare
-build-native/host/native-revision77 EN_CORE_DIR app/src/main/assets/native/weave.scx EN_BROODWAR_MPQ
+build-native/host/native-revision77 EN_CORE_DIR OpenSCBW_Android/app/src/main/assets/native/weave.scx EN_BROODWAR_MPQ
 python3 tests/run_menu_recovery.py EN_CORE_DIR
 python3 tests/run_menu_import.py
 python3 tests/run_languages77.py EN_CORE_DIR RU_CORE_DIR RU_STARCRAFT_MPQ
-build-native/host/native-revision77 RU_CORE_DIR app/src/main/assets/native/weave.scx build-native/languages77/cache/terran01.mpq russian
+build-native/host/native-revision77 RU_CORE_DIR OpenSCBW_Android/app/src/main/assets/native/weave.scx build-native/languages77/cache/terran01.mpq russian
 python3 tests/test_encrypted_sector77.py
 python3 tests/run_presentation77.py
 ```

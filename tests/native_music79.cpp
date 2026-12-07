@@ -34,13 +34,13 @@ static double correlation(const std::vector<double>& a, const std::vector<double
 #ifdef STARDROID_NEXT_TRACK_TEST
 static void verify_seek(const std::shared_ptr<naudio::Clip>& clip, int milliseconds) {
     naudio::play_clip(clip, 63);
-    Java_org_openbw_androidtest_NativeBridge_seekSound(nullptr, nullptr, 63, milliseconds);
+    Java_org_openscbw_android_NativeBridge_seekSound(nullptr, nullptr, 63, milliseconds);
     const double target=double(milliseconds)*clip->rate/1000.;
     require(std::abs(naudio::voices[63].position-target)<1e-7, "JNI seek overflowed or selected the wrong PCM offset");
-    require(std::abs(Java_org_openbw_androidtest_NativeBridge_soundPosition(nullptr,nullptr,63)-milliseconds)<1e-7,
+    require(std::abs(Java_org_openscbw_android_NativeBridge_soundPosition(nullptr,nullptr,63)-milliseconds)<1e-7,
             "JNI seek position was not reported in milliseconds");
-    Java_org_openbw_androidtest_NativeBridge_seekSound(nullptr,nullptr,63,-1);
-    Java_org_openbw_androidtest_NativeBridge_seekSound(nullptr,nullptr,64,milliseconds);
+    Java_org_openscbw_android_NativeBridge_seekSound(nullptr,nullptr,63,-1);
+    Java_org_openscbw_android_NativeBridge_seekSound(nullptr,nullptr,64,milliseconds);
     require(std::abs(naudio::voices[63].position-target)<1e-7,"Invalid seek changed playback");
     constexpr int count=2048;int16_t out[count*2];const float volume=naudio::music;
     naudio::mix(out,count,clip->rate);
@@ -55,7 +55,7 @@ static void verify_seek(const std::shared_ptr<naudio::Clip>& clip, int milliseco
         }
     }
     require(std::abs(naudio::voices[63].position-(target+count))<1e-7,"Seeked music failed to continue playing");
-    Java_org_openbw_androidtest_NativeBridge_seekSound(nullptr,nullptr,63,2147483647);
+    Java_org_openscbw_android_NativeBridge_seekSound(nullptr,nullptr,63,2147483647);
     require(naudio::voices[63].position==double(frames),"Oversized seek did not clamp to EOF");
     naudio::mix(out,1,clip->rate);require(!naudio::playing(63),"Seek to EOF failed to complete");
 }

@@ -9,7 +9,7 @@ import argparse, ast, ctypes, hashlib, json, re, shutil, subprocess
 from PIL import Image
 
 r = Path(__file__).resolve().parents[1]
-src = r / 'app/src/main/java/org/openbw/androidtest'
+src = r / 'OpenSCBW_Android/app/src/main/java/org/openscbw/android'
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('--core', type=Path, default=r/'build-native/reign79/core')
 p.add_argument('--data', type=Path, default=r.parent/'reign-data')
@@ -45,7 +45,7 @@ for name in sorted(names):
 # Decode the actual movie palette/index frames with the same library as Android.
 # Zero is transparent, matching native/runtime.cpp movie_frame for menu movies.
 library = b/'libsmacker-test.so'
-subprocess.run(['gcc','-shared','-fPIC','-O2',str(r/'vendor/libsmacker/smacker.c'),'-o',str(library)],check=True)
+subprocess.run(['gcc','-shared','-fPIC','-O2',str(r/'OpenSCBW_Core/vendor/libsmacker/smacker.c'),'-o',str(library)],check=True)
 smk = ctypes.CDLL(str(library))
 ptr = ctypes.c_void_p
 ul = ctypes.c_ulong
@@ -95,7 +95,7 @@ for node in old.body:
         active = True
     if active:
         if isinstance(node,ast.Assign) and any(isinstance(t,ast.Subscript) and isinstance(t.slice,ast.Constant)
-                and t.slice.value=='org/openbw/androidtest/MenuRecoveryTest.java' for t in node.targets):
+                and t.slice.value=='org/openscbw/android/MenuRecoveryTest.java' for t in node.targets):
             break
         exec(compile(ast.Module(body=[node],type_ignores=[]),'<original-art Canvas>','exec'))
 
@@ -113,7 +113,7 @@ if(p!=null&&p.filter!=null){image=new java.awt.image.BufferedImage(b.getWidth(),
 float[] m=p.filter.matrix;for(int yy=0;yy<b.getHeight();yy++)for(int xx=0;xx<b.getWidth();xx++){
 int pixel=b.getPixel(xx,yy);image.setRGB(xx,yy,(pixel&0xff000000)|((int)((pixel>>16&255)*m[0])<<16)|((int)((pixel>>8&255)*m[6])<<8)|(int)((pixel&255)*m[12]));}}
 copy.drawImage(image,t,null);copy.dispose();''')
-bridge = sources['org/openbw/androidtest/NativeBridge.java']
+bridge = sources['org/openscbw/android/NativeBridge.java']
 bridge = bridge.replace('new int[]{2,1,0,4}','new int[]{2,1,0,4,5}')
 start = bridge.index(' static int[] movieOpen(')
 bridge = bridge[:start]+r'''
@@ -132,14 +132,14 @@ bridge = bridge[:start]+r'''
  }catch(Exception e){throw new IllegalStateException(e);}}
  static void movieClose(int id){movies.remove(id);info.remove(id);}
 }'''
-sources['org/openbw/androidtest/NativeBridge.java'] = bridge
+sources['org/openscbw/android/NativeBridge.java'] = bridge
 
 surface = (src/'NativeSurface.java').read_text()
 start = surface.index('  private void glueButton(')
 button = surface[start:surface.index('\n  private void message(',start)]
 start = surface.index('      if (page.equals("campaign")) {')
 campaign = surface[start:surface.index('      if (page.equals("briefing"))',start)]
-sources['org/openbw/androidtest/CampaignEntry82Test.java'] = r'''package org.openbw.androidtest;
+sources['org/openscbw/android/CampaignEntry82Test.java'] = r'''package org.openscbw.android;
 import android.graphics.*;import java.nio.file.*;import java.util.*;import javax.imageio.ImageIO;
 public class CampaignEntry82Test {
  static int checks;static void check(boolean b,String why){checks++;if(!b)throw new AssertionError(why);}
@@ -206,10 +206,10 @@ for name,value in sources.items():
     target.write_text(value)
 real=[src/(name+'.java') for name in ['NativeArt','NativeGlue','MenuLabels','ClassicFontCipher','GameLanguage','PortText']]
 subprocess.run(['javac','-d',str(b/'classes'),*[str(b/name) for name in sources],*map(str,real)],check=True)
-result=subprocess.run(['java','-Djava.awt.headless=true','-cp',str(b/'classes'),'org.openbw.androidtest.CampaignEntry82Test',str(assets),str(b/'frames'),str(b)],capture_output=True,text=True)
+result=subprocess.run(['java','-Djava.awt.headless=true','-cp',str(b/'classes'),'org.openscbw.android.CampaignEntry82Test',str(assets),str(b/'frames'),str(b)],capture_output=True,text=True)
 print(result.stdout+result.stderr,end='')
 result.check_returncode()
-files=real+[src/'NativeSurface.java',Path(__file__),r/'vendor/libsmacker/smacker.c']
+files=real+[src/'NativeSurface.java',Path(__file__),r/'OpenSCBW_Core/vendor/libsmacker/smacker.c']
 (r/'validation/campaign-entry-v82.json').write_text(json.dumps(dict(passed=True,physicalAndroid=False,
     canvas='AWT shim with production NativeGlue, NativeArt, NativeSurface campaign/button methods and original libsmacker-decoded assets',
     result=result.stdout.strip(),decodedMovies=decoded,

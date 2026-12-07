@@ -1,4 +1,4 @@
-package org.openbw.androidtest;
+package org.openscbw.android;
 public final class NearbyCompatibility11Test {
  public static void main(String[] args)throws Exception{
   NearbyProtocolTest.check(NearbyProtocol.BUILD==84,"Wrong simulation handshake build");

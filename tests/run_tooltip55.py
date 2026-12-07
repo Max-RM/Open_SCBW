@@ -2,18 +2,18 @@
 """Exercise actual tooltip/font/hover code through a host Canvas with recorded glyph positions."""
 from pathlib import Path
 import ast,subprocess,json,hashlib,re,sys
-r=Path(__file__).resolve().parents[1];b=r/'build-native/tooltip55';b.mkdir(parents=True,exist_ok=True);src=r/'app/src/main/java/org/openbw/androidtest'
-old=ast.parse((r/'tests/run_results46.py').read_text());sources=next(ast.literal_eval(n.value)for n in old.body if isinstance(n,ast.Assign)and any(isinstance(t,ast.Name)and t.id=='sources'for t in n.targets));sources.pop('org/openbw/androidtest/Results46Harness.java')
+r=Path(__file__).resolve().parents[1];b=r/'build-native/tooltip55';b.mkdir(parents=True,exist_ok=True);src=r/'OpenSCBW_Android/app/src/main/java/org/openscbw/android'
+old=ast.parse((r/'tests/run_results46.py').read_text());sources=next(ast.literal_eval(n.value)for n in old.body if isinstance(n,ast.Assign)and any(isinstance(t,ast.Name)and t.id=='sources'for t in n.targets));sources.pop('org/openscbw/android/Results46Harness.java')
 sources['android/graphics/Paint.java']=sources['android/graphics/Paint.java'].replace('public int color=', 'public enum Style{FILL,STROKE}public Style style=Style.FILL;public void setStyle(Style s){style=s;}public void setStrokeWidth(float w){}public int color=')
 sources['android/graphics/Canvas.java']=sources['android/graphics/Canvas.java'].replace('public void translate(float','public void scale(float x,float y){g.scale(x,y);}public void translate(float').replace('g.fill(new Rectangle2D.Float(l,t,r-l,b-t));','if(p.style==Paint.Style.STROKE)g.draw(new Rectangle2D.Float(l,t,r-l,b-t));else g.fill(new Rectangle2D.Float(l,t,r-l,b-t));')
 s=(src/'NativeHud.java').read_text();start=s.index('  void tooltip(Canvas canvas, String text, int width, int supplyRace)');end=s.index('\n  RectF commandRect',start);method=s[start:end]
-sources['org/openbw/androidtest/NativeHud.java']='''package org.openbw.androidtest;import android.graphics.*;import java.util.*;
+sources['org/openscbw/android/NativeHud.java']='''package org.openscbw.android;import android.graphics.*;import java.util.*;
 final class NativeHud {float commandScale=1,descriptionScale=1;NativeArt.Font small;final Bitmap[]resources=new Bitmap[3],supplyIcons=new Bitmap[3];
  static final class Hit{RectF rect;String[]fields;int cancel=-1,selectUnit=-1,unload=-1;boolean more;String help;}
  static int number(String[]s,int i,int d){try{return Integer.parseInt(s[i]);}catch(Exception e){return d;}}
  static void image(Canvas c,Bitmap b,float x,float y){if(b!=null)c.drawBitmap(b,x,y,NativeArt.PIXELS);}
 '''+method+'}\n'
-sources['org/openbw/androidtest/Tooltip55Harness.java']='''package org.openbw.androidtest;import android.graphics.*;import java.util.*;import java.nio.file.*;import javax.imageio.ImageIO;
+sources['org/openscbw/android/Tooltip55Harness.java']='''package org.openscbw.android;import android.graphics.*;import java.util.*;import java.nio.file.*;import javax.imageio.ImageIO;
 public class Tooltip55Harness{
  static int checks;static void check(boolean b,String s){checks++;if(!b)throw new AssertionError(s);}
  static class Recording extends Canvas {final Set<Bitmap> glyphs;final TreeSet<Float>ys=new TreeSet<>();int height;float top,scale;boolean sawTranslate;
@@ -42,9 +42,9 @@ public class Tooltip55Harness{
  }
 }'''
 # Collect all command description literals from the production engine, plus realistic compound forms.
-engine=r/'native-engine/web/sandbox.h';text=engine.read_text();section=text[text.index('a_string command_description'):text.index('a_string command_description')+13000] if 'a_string command_description'in text else text[40000:75000]
+engine=r/'OpenSCBW_Core/native-engine/web/sandbox.h';text=engine.read_text();section=text[text.index('a_string command_description'):text.index('a_string command_description')+13000] if 'a_string command_description'in text else text[40000:75000]
 helps=re.findall(r'return "([^"\\]*(?:\\.[^"\\]*)*)";',section);(b/'help.txt').write_text('\n'.join(helps)+'\n')
 for name,text in sources.items():p=b/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(text)
 real=[src/'NativeArt.java',src/'CommandHover.java'];p=subprocess.run(['java','-jar',str(r/'.tools/ecj.jar'),'-source','1.8','-target','1.8','-proc:none','-nowarn','-d',str(b/'classes'),*[str(b/n)for n in sources],*map(str,real)],capture_output=True,text=True);print(p.stdout+p.stderr);p.check_returncode()
-p=subprocess.run(['java','-Djava.awt.headless=true','-cp',str(b/'classes'),'org.openbw.androidtest.Tooltip55Harness',str(r/'build-native/assets55'),str(b/'help.txt'),str(b)],capture_output=True,text=True);print(p.stdout+p.stderr);p.check_returncode()
+p=subprocess.run(['java','-Djava.awt.headless=true','-cp',str(b/'classes'),'org.openscbw.android.Tooltip55Harness',str(r/'build-native/assets55'),str(b/'help.txt'),str(b)],capture_output=True,text=True);print(p.stdout+p.stderr);p.check_returncode()
 files=real+[src/'NativeHud.java',Path(__file__)];(r/'validation/tooltip-v55.json').write_text(json.dumps({'passed':True,'physicalAndroid':False,'descriptionFixtures':len(helps)+3,'output':p.stdout,'sourceSha256':{str(f.relative_to(r)):hashlib.sha256(f.read_bytes()).hexdigest()for f in files}},indent=2)+'\n')

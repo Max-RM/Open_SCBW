@@ -1,4 +1,4 @@
-package org.openbw.androidtest;
+package org.openscbw.android;
 
 import android.view.InputDevice;
 import android.view.KeyEvent;

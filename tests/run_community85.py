@@ -22,7 +22,7 @@ args = parser.parse_args()
 core, original, expansion = (p.resolve() for p in (args.core, args.starcraft, args.broodwar))
 out = root / 'build-native/community85'
 out.mkdir(parents=True, exist_ok=True)
-map_file = root / 'app/src/main/assets/native/weave.scx'
+map_file = root / 'OpenSCBW_Android/app/src/main/assets/native/weave.scx'
 cases = []
 completed = False
 
@@ -64,15 +64,15 @@ try:
     for name in ['detectors11', 'dunes11']:
         run(name, [sys.executable, root/('tests/test_'+name+'.py'), '--cxx', 'g++'])
     run('desktop', [sys.executable, root/'tests/run_desktop_input11.py'])
-    java = root/'app/src/main/java/org/openbw/androidtest'
-    stub = out/'java/org/openbw/androidtest/NativeBridge.java'
+    java = root/'OpenSCBW_Android/app/src/main/java/org/openscbw/android'
+    stub = out/'java/org/openscbw/android/NativeBridge.java'
     stub.parent.mkdir(parents=True, exist_ok=True)
-    stub.write_text('package org.openbw.androidtest; final class NativeBridge { static byte[] archiveText(String path){return null;} }\n')
+    stub.write_text('package org.openscbw.android; final class NativeBridge { static byte[] archiveText(String path){return null;} }\n')
     run('language-build', ['javac', '-d', out/'classes', java/'GameLanguage.java', java/'PortText.java', root/'tests/Community85Test.java', stub])
-    run('language', ['java', '-cp', out/'classes', 'org.openbw.androidtest.Community85Test', root/'app/src/main/assets/native/ui-languages.tsv'])
+    run('language', ['java', '-cp', out/'classes', 'org.openscbw.android.Community85Test', root/'OpenSCBW_Android/app/src/main/assets/native/ui-languages.tsv'])
     completed = True
 finally:
-    sources = [root/'patches/native-community85.patch', root/'native/runtime.cpp', root/'native/save_state.h',
+    sources = [root/'OpenSCBW_Core/patches/native-community85.patch', root/'OpenSCBW_Core/native/runtime.cpp', root/'OpenSCBW_Core/native/save_state.h',
                root/'tests/native_community85.cpp', root/'tests/native_community_ai85.cpp',
                root/'tests/native_community_macro85.cpp', Path(__file__)]
     report = {'build':85, 'simulation':86, 'passed':completed and bool(cases) and all(c['passed'] for c in cases),

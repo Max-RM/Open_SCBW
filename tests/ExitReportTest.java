@@ -1,4 +1,4 @@
-package org.openbw.androidtest;
+package org.openscbw.android;
 
 public final class ExitReportTest {
   private static int checks;

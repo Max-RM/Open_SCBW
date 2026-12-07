@@ -6,7 +6,7 @@ ROOT=Path(__file__).resolve().parents[1]
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('maps',type=Path)
 args=parser.parse_args()
-catalog=json.loads((ROOT/'app/src/main/assets/native/missions.json').read_text())
+catalog=json.loads((ROOT/'OpenSCBW_Android/app/src/main/assets/native/missions.json').read_text())
 bycode={m['code']:m for m in catalog}
 byid={m['id']:m for m in catalog}
 conditions={1,2,3,4,5,7,11,12,14,15,17,21,22,23}
@@ -82,7 +82,7 @@ report=dict(version='0.38',passed=not issues,scope='Static original CHK referenc
     limits=['This static audit does not simulate combat or pathfinding.',
             'This static audit inventories script names; real-data simulation is reported separately.',
             'Leaderboard actions are skipped; corresponding objective triggers still run.'],maps=results)
-report['sourceSha256']={n:hashlib.sha256((ROOT/n).read_bytes()).hexdigest() for n in ('tests/audit_campaign_maps.py','app/src/main/assets/native/missions.json')}
+report['sourceSha256']={n:hashlib.sha256((ROOT/n).read_bytes()).hexdigest() for n in ('tests/audit_campaign_maps.py','OpenSCBW_Android/app/src/main/assets/native/missions.json')}
 (ROOT/'validation/native-campaign-audit-v38.json').write_text(json.dumps(report,indent=2)+'\n')
 print(json.dumps({k:v for k,v in report.items() if k not in ('maps','sourceSha256','knownPresentationGaps')},indent=2))
 print('Known leaderboard presentation gaps:',len(presentation))

@@ -1,4 +1,4 @@
-package org.openbw.androidtest;
+package org.openscbw.android;
 import java.io.*;
 public final class NativeDataHarness {
  public static void main(String[] args)throws Exception{

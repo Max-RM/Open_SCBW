@@ -6,7 +6,7 @@ this is not a physical Android test. User-owned assets stay in build-native.
 """
 from pathlib import Path
 import ast, hashlib, json, os, re, shutil, subprocess
-r=Path(__file__).resolve().parents[1];src=r/'app/src/main/java/org/openbw/androidtest'
+r=Path(__file__).resolve().parents[1];src=r/'OpenSCBW_Android/app/src/main/java/org/openscbw/android'
 b=r/'build-native/hotkey-tooltips11';b.mkdir(parents=True,exist_ok=True)
 jdk=r/'.tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64/bin'
 if (jdk/'javac').is_file():os.environ['PATH']=str(jdk)+os.pathsep+os.environ['PATH']
@@ -27,9 +27,9 @@ for node in ast.parse((r/'tests/run_gamepad81.py').read_text()).body:
  if active:
   if isinstance(node,ast.Assign)and any(isinstance(t,ast.Name)and t.id=='harness'for t in node.targets):break
   exec(compile(ast.Module(body=[node],type_ignores=[]),'<hotkey Canvas shim>','exec'),globals())
-sources.pop('org/openbw/androidtest/MapScroll79Test.java',None)
+sources.pop('org/openscbw/android/MapScroll79Test.java',None)
 sources['android/graphics/RectF.java']=sources['android/graphics/RectF.java'].replace('public float width()', 'public void set(float l,float t,float r,float b){left=l;top=t;right=r;bottom=b;}public float width()')
-sources['org/openbw/androidtest/NativeBridge.java']='''package org.openbw.androidtest;import java.nio.file.*;import android.graphics.*;class NativeBridge{
+sources['org/openscbw/android/NativeBridge.java']='''package org.openscbw.android;import java.nio.file.*;import android.graphics.*;class NativeBridge{
  static Path root;static int target,race;static byte[]asset(int slot,String name){try{return Files.readAllBytes(root.resolve(String.valueOf(slot)).resolve(name));}catch(Exception e){return null;}}
  static byte[]archiveText(String path){return null;}static int value(int kind,int index){return kind==0?target:kind==5?race:0;}static int[]movieOpen(byte[]b,boolean a){throw new UnsupportedOperationException();}static int[]movieOpenAsset(int s,String p,boolean a){throw new UnsupportedOperationException();}static void movieFrame(int i,double t,boolean l,Bitmap b){}static void movieClose(int i){}
 }'''
@@ -46,7 +46,7 @@ methods='\n'.join(method(hud,name)for name in ['number','frame','icon','image','
 # Include all overloads, up to commandRect, without reimplementing tooltip layout.
 tooltip=hud[hud.index('  void tooltip(Canvas canvas, String text, int width) {'):hud.index('  RectF commandRect(')]
 hit=method(hud,'hotkey')
-sources['org/openbw/androidtest/NativeHud.java']='''package org.openbw.androidtest;import android.graphics.*;import java.util.*;import org.json.*;
+sources['org/openscbw/android/NativeHud.java']='''package org.openscbw.android;import android.graphics.*;import java.util.*;import org.json.*;
 class NativeHud {
  static final int WORLD_BOTTOM=376;int race,page;float commandScale=1,descriptionScale=1;String previous="";RectF pressedCommand;boolean gridHotkeys;
  NativeArt.Font small,tiny,errorShadow;NativeArt.Dialog commandLayout;NativeArt.PCX tint,console;int[]palette;
@@ -62,7 +62,7 @@ class NativeHud {
   commandLayout=new NativeArt.Dialog(art.read("rez/statbtn"+letter+".bin"));names=NativeArt.tbl(art.read("rez/stat_txt.tbl"));byte[]grp=art.read("game/icons.grp");
   int[]ids={0,1+race,4+race};for(int i=0;i<3;i++){resources[i]=NativeArt.grp(grp,ids[i],palette,true,false);supplyIcons[i]=NativeArt.grp(grp,4+i,palette,true,false);}}
 '''+methods+'\n'+tooltip+'}\n'
-sources['org/openbw/androidtest/HotkeyTooltips11Test.java']=r'''package org.openbw.androidtest;
+sources['org/openscbw/android/HotkeyTooltips11Test.java']=r'''package org.openscbw.android;
 import java.nio.file.*;import java.util.*;import android.graphics.*;import javax.imageio.ImageIO;import org.json.*;
 public class HotkeyTooltips11Test {
  static int checks,renders;static void check(boolean ok,String why){checks++;if(!ok)throw new AssertionError(why);}
@@ -140,7 +140,7 @@ for name,text in sources.items():
 real=[src/n for n in ['NativeArt.java','NativeGlue.java','CommandHint.java','CommandSlots.java','MenuLabels.java','ClassicFontCipher.java','GameLanguage.java','PortText.java']]
 jar=r/'build-native/json-20240303.jar'
 subprocess.run(['javac','-cp',str(jar),'-d',str(b/'classes'),*[str(b/n)for n in sources],*map(str,real)],check=True)
-result=subprocess.run(['java','-Djava.awt.headless=true','-cp',str(b/'classes')+os.pathsep+str(jar),'org.openbw.androidtest.HotkeyTooltips11Test',str(assets),str(b),str(r/'app/src/main/assets/native/ui-languages.tsv'),str(r/'app/src/main/assets/native/commands.json'),str(r/'build-native/hotkey-command11/cards')],capture_output=True,text=True)
+result=subprocess.run(['java','-Djava.awt.headless=true','-cp',str(b/'classes')+os.pathsep+str(jar),'org.openscbw.android.HotkeyTooltips11Test',str(assets),str(b),str(r/'OpenSCBW_Android/app/src/main/assets/native/ui-languages.tsv'),str(r/'OpenSCBW_Android/app/src/main/assets/native/commands.json'),str(r/'build-native/hotkey-command11/cards')],capture_output=True,text=True)
 print(result.stdout+result.stderr,end='');result.check_returncode()
-files=[src/n for n in ['NativeHud.java','CommandHint.java','CommandSlots.java','NativeArt.java','PortText.java']]+[r/'app/src/main/assets/native/commands.json',r/'app/src/main/assets/native/ui-languages.tsv',Path(__file__)]
+files=[src/n for n in ['NativeHud.java','CommandHint.java','CommandSlots.java','NativeArt.java','PortText.java']]+[r/'OpenSCBW_Android/app/src/main/assets/native/commands.json',r/'OpenSCBW_Android/app/src/main/assets/native/ui-languages.tsv',Path(__file__)]
 (r/'validation/hotkey-tooltips11.json').write_text(json.dumps({'passed':True,'physicalAndroid':False,'canvas':'AWT shim, production slot/tooltip/font methods, local original artwork and font.gid','result':result.stdout.strip(),'nativeCardCount':len(corpus),'nativeCorpusSha256':corpus_hash.hexdigest(),'sourceSha256':{str(p.relative_to(r)):hashlib.sha256(p.read_bytes()).hexdigest()for p in files}},indent=2)+'\n')

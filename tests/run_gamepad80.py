@@ -4,7 +4,7 @@ No physical controller or Android device is simulated; tests verify routing and 
 """
 from pathlib import Path
 import ast,hashlib,json,re,subprocess,shutil
-r=Path(__file__).resolve().parents[1];src=r/'app/src/main/java/org/openbw/androidtest'
+r=Path(__file__).resolve().parents[1];src=r/'OpenSCBW_Android/app/src/main/java/org/openscbw/android'
 b=r/'build-native/gamepad80';b.mkdir(parents=True,exist_ok=True)
 assets=b/'assets';shutil.copytree(r/'build-native/map-scroll79/assets',assets,dirs_exist_ok=True)
 for asset in ['dlgs/terran.grp','tileset/badlands.wpe','game/tfontgam.pcx','game/icons.grp']:
@@ -22,7 +22,7 @@ for node in old.body:
   exec(compile(ast.Module(body=[node],type_ignores=[]),'<input shim>','exec'))
 sources['android/graphics/Canvas.java']=sources['android/graphics/Canvas.java'].replace('public void drawRect(', 'public void drawRoundRect(RectF r,float rx,float ry,Paint p){drawRect(r.left,r.top,r.right,r.bottom,p);}public void drawRect(')
 sources['android/graphics/Paint.java']=sources['android/graphics/Paint.java'].replace('public class Paint{','public class Paint{public enum Style{STROKE,FILL}public void setStyle(Style style){}')
-harness=sources.pop('org/openbw/androidtest/MapScroll79Test.java')
+harness=sources.pop('org/openscbw/android/MapScroll79Test.java')
 harness=harness[:harness.index(' public static void main(String[] args)')]
 harness=harness.replace('public class MapScroll79Test','public class Controls80Test').replace(' MapScroll79Test(NativeGlue g)',' Controls80Test(NativeGlue g)')
 harness=harness.replace('boolean pinchZoom,','boolean controlGroups=true,pinchZoom,')
@@ -143,7 +143,7 @@ harness+='''
 }
 class NativeMaps{static String label(File f){return f==null?"Practice map":f.getName();}}
 '''
-sources['org/openbw/androidtest/Controls80Test.java']=harness
+sources['org/openscbw/android/Controls80Test.java']=harness
 sources['android/content/SharedPreferences.java']='''package android.content;import java.util.*;public class SharedPreferences{HashMap<String,String>data=new HashMap<>();public String getString(String k,String d){return data.getOrDefault(k,d);}public Editor edit(){return new Editor();}public class Editor{public Editor putString(String k,String v){data.put(k,v);return this;}public void apply(){}}}'''
 sources['android/os/SystemClock.java']='package android.os;public class SystemClock{public static long now;public static long uptimeMillis(){return now;}}'
 # Constants come from the exact Android SDK used by the APK, not a private mapping.
@@ -169,22 +169,22 @@ def hud_method(name):
   elif hud_source[end]=='}':depth-=1
   end+=1
  return hud_source[m.start():end]
-sources['org/openbw/androidtest/NativeHud.java']=sources['org/openbw/androidtest/NativeHud.java'].replace(' static final int WORLD_BOTTOM=376;',
+sources['org/openscbw/android/NativeHud.java']=sources['org/openscbw/android/NativeHud.java'].replace(' static final int WORLD_BOTTOM=376;',
  ' NativeArt.Font large,small;byte[]dialogGrp;int[]palette=new int[256];Map<String,Bitmap>panels=new HashMap<>();float resourceScale=1;Bitmap[]resources=new Bitmap[3],supplyIcons=new Bitmap[3];\n'+
  '\n'.join(hud_method(n) for n in ['panel','image','drawResources'])+'\n static final int WORLD_BOTTOM=376;')
 
-bridge=sources['org/openbw/androidtest/NativeBridge.java']
+bridge=sources['org/openscbw/android/NativeBridge.java']
 bridge=bridge.replace('static int commands;static void command(int a,int b,int c,int d,int e){commands++;}static int value(int a,int b){return 0;}', '''static int commands,lastOp,selection;static int[]groups=new int[10];static ArrayList<int[]>calls=new ArrayList<>();
  static void command(int a,int b,int c,int d,int e){commands++;lastOp=a;calls.add(new int[]{a,b,c,d,e});if(a==25){if(c==1)groups[b]=selection;else selection=groups[b];}}
  static String text(int id){return "800\\t600\\t24\\t60\\t2\\t0\\t0\\t24\\t60";}static int value(int a,int b){return a==21?groups[b]:0;}static int matches(int op,int a,int b){int n=0;for(int[]x:calls)if(x[0]==op&&x[1]==a&&x[2]==b)n++;return n;}
  static int count(int op){int n=0;for(int[]x:calls)if(x[0]==op)n++;return n;}''')
-sources['org/openbw/androidtest/NativeBridge.java']=bridge
+sources['org/openscbw/android/NativeBridge.java']=bridge
 for name,text in sources.items():
  target=b/name;target.parent.mkdir(parents=True,exist_ok=True);target.write_text(text)
 real=[src/n for n in ['GamepadControls.java','NativeArt.java','NativeGlue.java','NativeResults.java','CommandHint.java','MenuLabels.java','ClassicFontCipher.java','GameLanguage.java','PortText.java']]
 jar=r/'build-native/json-20240303.jar'
 subprocess.run(['javac','-cp',str(jar),'-d',str(b/'classes'),*[str(b/n) for n in sources],*map(str,real)],check=True)
-result=subprocess.run(['java','-Djava.awt.headless=true','-cp',str(b/'classes')+':'+str(jar),'org.openbw.androidtest.Controls80Test',str(assets),str(b)],capture_output=True,text=True)
+result=subprocess.run(['java','-Djava.awt.headless=true','-cp',str(b/'classes')+':'+str(jar),'org.openscbw.android.Controls80Test',str(assets),str(b)],capture_output=True,text=True)
 print(result.stdout+result.stderr,end='');result.check_returncode()
 files=[src/'NativeSurface.java',src/'GamepadControls.java',src/'GamepadSettings.java',src/'NativeBridge.java',Path(__file__)]
 (r/'validation/gamepad-v80.json').write_text(json.dumps({'passed':True,'physicalAndroid':False,'methods':names+['touch'],'result':result.stdout.strip(),'sourceSha256':{str(f.relative_to(r)):hashlib.sha256(f.read_bytes()).hexdigest() for f in files}},indent=2)+'\n')

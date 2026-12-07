@@ -7,8 +7,8 @@ from rebuild_mission_mpq import cipher,hash_name
 r=Path(__file__).resolve().parents[1];src=r/'build-native/probe55/weave-source.chk'
 if not src.exists():
  src.parent.mkdir(parents=True,exist_ok=True);extract=src.parent/'extract-fixture'
- subprocess.run(['g++','-std=c++17','-O0','-I'+str(r/'native-engine'),str(r/'tests/extract_interface46.cpp'),'-o',str(extract)],check=True,capture_output=True)
- subprocess.run([str(extract),str(r/'app/src/main/assets/native/weave.scx'),'staredit/scenario.chk',str(src)],check=True,capture_output=True)
+ subprocess.run(['g++','-std=c++17','-O0','-I'+str(r/'OpenSCBW_Core/native-engine'),str(r/'tests/extract_interface46.cpp'),'-o',str(extract)],check=True,capture_output=True)
+ subprocess.run([str(extract),str(r/'OpenSCBW_Android/app/src/main/assets/native/weave.scx'),'staredit/scenario.chk',str(src)],check=True,capture_output=True)
 b=src.read_bytes();chunks={};p=0
 while p<len(b):tag,n=struct.unpack_from('<4sI',b,p);p+=8;chunks[tag]=b[p:p+n];p+=n
 w,h=struct.unpack('<HH',chunks[b'DIM ']);units=chunks[b'UNIT'];start=next(units[p:p+36]for p in range(0,len(units),36)if struct.unpack_from('<H',units,p+8)[0]==214)

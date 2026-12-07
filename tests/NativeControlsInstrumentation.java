@@ -1,4 +1,4 @@
-package org.openbw.androidtest;
+package org.openscbw.android;
 
 import android.content.*;
 import android.graphics.*;
@@ -35,7 +35,7 @@ public final class NativeControlsInstrumentation extends NativeInstrumentation {
     Bundle result=new Bundle();SharedPreferences prefs=null;String old=null;
     try {
       output=new File(getTargetContext().getExternalFilesDir(null),"native-controls40");output.mkdirs();
-      recordPackageHashes();report.put("version",getTargetContext().getPackageManager().getPackageInfo("org.openbw.androidtest",0).versionName);
+      recordPackageHashes();report.put("version",getTargetContext().getPackageManager().getPackageInfo("org.openscbw.android",0).versionName);
       MainActivity activity=(MainActivity)startActivitySync(new Intent(getTargetContext(),MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
       waitForIdleSync();runOnMainSync(()->{game=new NativeSurface(activity);game.shutdown();});
       ((Thread)field(game,"worker")).join(15000);
@@ -43,10 +43,10 @@ public final class NativeControlsInstrumentation extends NativeInstrumentation {
       prefs=activity.getSharedPreferences("native-settings",0);old=prefs.getString("touch-controls",null);
       String dir=args.getString("dataDir");String[] core={"StarDat.mpq","BrooDat.mpq","patch_rt.mpq"};
       for(int i=0;i<3;i++)NativeBridge.open(i,new File(dir,core[i]).getPath());
-      File map=new File(output,"weave.scx");try(InputStream in=activity.getAssets().open("native/weave.scx");FileOutputStream out=new FileOutputStream(map)){out.write(NativeData.read(in,4000000));}
+      File map=new File(output,"weave.scx");try(InputStream in=activity.getAssets().open(\"OpenSCBW_Core/native/weave.scx");FileOutputStream out=new FileOutputStream(map)){out.write(NativeData.read(in,4000000));}
       NativeBridge.open(3,map.getPath());NativeBridge.command(20,-1,0,0,0);NativeBridge.init(640,480,0,1);
       NativeBridge.frame(null,24,1008);
-      NativeArt art=new NativeArt();JSONObject commands=new JSONObject(new String(NativeData.read(activity.getAssets().open("native/commands.json"),262144),"UTF-8"));
+      NativeArt art=new NativeArt();JSONObject commands=new JSONObject(new String(NativeData.read(activity.getAssets().open(\"OpenSCBW_Core/native/commands.json"),262144),"UTF-8"));
       NativeHud hud=new NativeHud(art,1,commands);
       report.put("originalFontAvailable",!hud.large.fallback);
       report.put("fontSource",hud.large.fallback?"Readable fallback; supplied core font payload is not a FONT file":"Original FONT asset");
@@ -149,7 +149,7 @@ public final class NativeControlsInstrumentation extends NativeInstrumentation {
       short[] pcm=new short[48000];NativeBridge.mix(pcm,24000);int nonzero=0;for(short n:pcm)if(n!=0)++nonzero;
       check(nonzero>100,"Resource failure produces silent PCM");pass("unaffordableUnitTouchMessageAndAudio");
       // Use production splash drawing and whichever font the supplied assets support.
-      Class<?> type=Class.forName("org.openbw.androidtest.NativeSurface$StoryPage");
+      Class<?> type=Class.forName("org.openscbw.android.NativeSurface$StoryPage");
       java.lang.reflect.Constructor<?> constructor=type.getDeclaredConstructor();constructor.setAccessible(true);Object story=constructor.newInstance();
       NativeArt.Font font=hud.large.withShadedColor(0xff30e050);set(story,"font",font);set(story,"text","Eye of the Storm\nHigh orbit over Aiur");
       set(story,"background",Bitmap.createBitmap(640,480,Bitmap.Config.ARGB_8888));

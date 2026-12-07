@@ -1,4 +1,4 @@
-package org.openbw.androidtest;
+package org.openscbw.android;
 
 /** Host JVM checks for the same slot/cost helpers shipped in the APK. */
 public final class CommandFeedback44Harness {

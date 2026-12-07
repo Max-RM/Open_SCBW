@@ -6,8 +6,9 @@ import json
 import tarfile
 
 ROOT = Path(__file__).resolve().parents[1]
-DEST = ROOT / 'app/src/main/assets/game'
-with tarfile.open(ROOT / json.loads((ROOT/'UPSTREAM.json').read_text())['source_archive']['file']) as tar:
+CORE = ROOT / 'OpenSCBW_Core'
+DEST = ROOT / 'OpenSCBW_Android/app/src/main/assets/game'
+with tarfile.open(CORE / json.loads((CORE/'UPSTREAM.json').read_text())['source_archive']['file']) as tar:
     for name in ['index.html', 'openbw.js', 'net.js', 'maps/Weave_v1.scx', 'maps/ATTRIBUTION.md']:
         path = DEST / name
         path.parent.mkdir(parents=True, exist_ok=True)

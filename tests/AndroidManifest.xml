@@ -1,17 +1,17 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.openbw.androidtest.validation">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.openscbw.android.validation">
  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
  <application android:label="OpenBW native validation"/>
- <instrumentation android:name="org.openbw.androidtest.NativeInstrumentation" android:targetPackage="org.openbw.androidtest"/>
- <instrumentation android:name="org.openbw.androidtest.NativeParityInstrumentation" android:targetPackage="org.openbw.androidtest"/>
- <instrumentation android:name="org.openbw.androidtest.NativeGameplayInstrumentation" android:targetPackage="org.openbw.androidtest"/>
- <instrumentation android:name="org.openbw.androidtest.NativePolishInstrumentation" android:targetPackage="org.openbw.androidtest"/>
- <instrumentation android:name="org.openbw.androidtest.NativeFeedbackInstrumentation" android:targetPackage="org.openbw.androidtest"/>
- <instrumentation android:name="org.openbw.androidtest.NativeRevisionInstrumentation" android:targetPackage="org.openbw.androidtest"/>
- <instrumentation android:name="org.openbw.androidtest.NativeMissionExportInstrumentation" android:targetPackage="org.openbw.androidtest"/>
- <instrumentation android:name="org.openbw.androidtest.NativeHoverInstrumentation" android:targetPackage="org.openbw.androidtest"/>
- <instrumentation android:name="org.openbw.androidtest.NativeSaveInstrumentation" android:targetPackage="org.openbw.androidtest"/>
- <instrumentation android:name="org.openbw.androidtest.NativeCampaignInstrumentation" android:targetPackage="org.openbw.androidtest"/>
- <instrumentation android:name="org.openbw.androidtest.NativeControlsInstrumentation" android:targetPackage="org.openbw.androidtest"/>
- <instrumentation android:name="org.openbw.androidtest.NativeBriefingInstrumentation" android:targetPackage="org.openbw.androidtest"/>
- <instrumentation android:name="org.openbw.androidtest.NativeRevision41Instrumentation" android:targetPackage="org.openbw.androidtest"/>
+ <instrumentation android:name="org.openscbw.android.NativeInstrumentation" android:targetPackage="org.openscbw.android"/>
+ <instrumentation android:name="org.openscbw.android.NativeParityInstrumentation" android:targetPackage="org.openscbw.android"/>
+ <instrumentation android:name="org.openscbw.android.NativeGameplayInstrumentation" android:targetPackage="org.openscbw.android"/>
+ <instrumentation android:name="org.openscbw.android.NativePolishInstrumentation" android:targetPackage="org.openscbw.android"/>
+ <instrumentation android:name="org.openscbw.android.NativeFeedbackInstrumentation" android:targetPackage="org.openscbw.android"/>
+ <instrumentation android:name="org.openscbw.android.NativeRevisionInstrumentation" android:targetPackage="org.openscbw.android"/>
+ <instrumentation android:name="org.openscbw.android.NativeMissionExportInstrumentation" android:targetPackage="org.openscbw.android"/>
+ <instrumentation android:name="org.openscbw.android.NativeHoverInstrumentation" android:targetPackage="org.openscbw.android"/>
+ <instrumentation android:name="org.openscbw.android.NativeSaveInstrumentation" android:targetPackage="org.openscbw.android"/>
+ <instrumentation android:name="org.openscbw.android.NativeCampaignInstrumentation" android:targetPackage="org.openscbw.android"/>
+ <instrumentation android:name="org.openscbw.android.NativeControlsInstrumentation" android:targetPackage="org.openscbw.android"/>
+ <instrumentation android:name="org.openscbw.android.NativeBriefingInstrumentation" android:targetPackage="org.openscbw.android"/>
+ <instrumentation android:name="org.openscbw.android.NativeRevision41Instrumentation" android:targetPackage="org.openscbw.android"/>
 </manifest>

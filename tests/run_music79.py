@@ -15,7 +15,7 @@ p.add_argument('--report', type=Path, default=r/'validation/music-v79.json')
 a = p.parse_args()
 b = r/'build-native/music79'
 b.mkdir(parents=True, exist_ok=True)
-src = r/'app/src/main/java/org/openbw/androidtest'
+src = r/'OpenSCBW_Android/app/src/main/java/org/openscbw/android'
 jar = r/'build-native/json-20240303.jar'
 surface = (src/'NativeSurface.java').read_text()
 start = surface.index('  private void music(String phase) {')
@@ -66,7 +66,7 @@ def run(args):
     outputs.append(q.stdout.strip())
 
 harness = b/'Music79Test.java'
-harness.write_text('''package org.openbw.androidtest;
+harness.write_text('''package org.openscbw.android;
 import java.util.*;import java.io.*;
 public final class Music79Test {
  int musicIndex,missionRace,musicThemeBoundary;boolean expansion,currentMusicExpansion,muted;float music=1,effects=1;
@@ -195,27 +195,27 @@ final class NativeBridge {
 ''')
 production = ['MissionBundle','CampaignCatalog','MusicData','MusicThemes','NativeData','NearbyProtocol']
 run(['javac','-cp',jar,'-d',b/'classes',*[src/(name+'.java') for name in production],harness,r/'tests/MusicThemesTest.java',r/'tests/AudioVolume11Test.java'])
-run(['java','-Xmx64m','-cp',str(b/'classes')+':'+str(jar),'org.openbw.androidtest.Music79Test',
+run(['java','-Xmx64m','-cp',str(b/'classes')+':'+str(jar),'org.openscbw.android.Music79Test',
      *([a.data_dir,b] if a.data_dir else [])])
 if a.data_dir:
-    runtime=(r/'native/runtime.cpp').read_text()
+    runtime=(r/'OpenSCBW_Core/native/runtime.cpp').read_text()
     seek_lines=[]
     for name in ['seekSound','soundPosition']:
         line=re.search(r'^JNI\('+name+r'\)[^\n]+',runtime,re.M);assert line,name
         seek_lines.append(line.group(0))
     (b/'music-seek-jni.h').write_text('#include <jni.h>\n#define JNI(name)\n'+'\n'.join(seek_lines)+'\n#undef JNI\n')
-    run(['g++','-std=c++17','-O2','-pthread','-DSTARDROID_NEXT_TRACK_TEST','-I'+str(r/'native-engine'),'-I'+str(b),'-I'+str(java_home/'include'),'-I'+str(java_home/'include/linux'),r/'tests/native_music79.cpp','-o',b/'native-music79'])
+    run(['g++','-std=c++17','-O2','-pthread','-DSTARDROID_NEXT_TRACK_TEST','-I'+str(r/'OpenSCBW_Core/native-engine'),'-I'+str(b),'-I'+str(java_home/'include'),'-I'+str(java_home/'include/linux'),r/'tests/native_music79.cpp','-o',b/'native-music79'])
     run([b/'native-music79',a.data_dir/'StarCraft.mpq',a.data_dir/'BroodWar.mpq',b/'StarCraft.mpq',b/'BroodWar.mpq',b])
-    run(['java','-Xmx128m','-cp',str(b/'classes'),'org.openbw.androidtest.MusicThemesTest',b])
+    run(['java','-Xmx128m','-cp',str(b/'classes'),'org.openscbw.android.MusicThemesTest',b])
 sdk_compile=False
 android_jar=r/'.tools/android-35/android.jar'
 if android_jar.exists():
     target=b/'android';target.mkdir(parents=True,exist_ok=True)
-    stub=target/'BuildConfig.java';stub.write_text('package org.openbw.androidtest; final class BuildConfig {static final String VERSION_NAME="1.1"; static final int VERSION_CODE=83;}')
+    stub=target/'BuildConfig.java';stub.write_text('package org.openscbw.android; final class BuildConfig {static final String VERSION_NAME="1.1"; static final int VERSION_CODE=83;}')
     run(['javac','-source','8','-target','8','-encoding','UTF-8','-cp',android_jar,'-d',target,stub,*sorted(src.glob('*.java'))])
     sdk_compile=True
     outputs.append('PASS all production Android Java compiles against SDK35 / Java8')
-files = [src/'NativeSurface.java',src/'MusicData.java',src/'MusicThemes.java',src/'MissionBundle.java',src/'NativeData.java',r/'native/audio.h',r/'native/runtime.cpp',Path(__file__),r/'tests/native_music79.cpp',r/'tests/MusicThemesTest.java',r/'tests/AudioVolume11Test.java']
+files = [src/'NativeSurface.java',src/'MusicData.java',src/'MusicThemes.java',src/'MissionBundle.java',src/'NativeData.java',r/'OpenSCBW_Core/native/audio.h',r/'OpenSCBW_Core/native/runtime.cpp',Path(__file__),r/'tests/native_music79.cpp',r/'tests/MusicThemesTest.java',r/'tests/AudioVolume11Test.java']
 a.report.write_text(json.dumps({
     'passed': True, 'physicalAndroid': False, 'originalArchivesTested': bool(a.data_dir),
     'version':'1.1','androidSdk35JavaCompile':sdk_compile,'gameEntrySourceRoutingChecks':routes,

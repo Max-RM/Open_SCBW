@@ -3,11 +3,11 @@
 from pathlib import Path
 import argparse,hashlib,json,subprocess,sys
 r=Path(__file__).resolve().parents[1]
-p=argparse.ArgumentParser(description=__doc__);p.add_argument('core',type=Path);p.add_argument('--map',type=Path,default=r/'app/src/main/assets/native/weave.scx');p.add_argument('--skip-build',action='store_true');a=p.parse_args()
-files=['patches/native-addon-sound81.patch','scripts/prepare_native.py','tests/build_native_host.py','tests/native_addon_sound81.cpp','tests/run_addon_sound81.py','native/runtime.cpp','native/replay.h','native/generated/wasm_main.cpp','native/generated/wasm_backend.cpp']
+p=argparse.ArgumentParser(description=__doc__);p.add_argument('core',type=Path);p.add_argument('--map',type=Path,default=r/'OpenSCBW_Android/app/src/main/assets/native/weave.scx');p.add_argument('--skip-build',action='store_true');a=p.parse_args()
+files=['OpenSCBW_Core/patches/native-addon-sound81.patch','scripts/prepare_native.py','tests/build_native_host.py','tests/native_addon_sound81.cpp','tests/run_addon_sound81.py','OpenSCBW_Core/native/runtime.cpp','OpenSCBW_Core/native/replay.h','OpenSCBW_Core/native/generated/wasm_main.cpp','OpenSCBW_Core/native/generated/wasm_backend.cpp']
 engine=['bwgame.h','actions.h','web/sandbox.h','ui/ui.h']
 def sources():return {name:hashlib.sha256((r/name).read_bytes()).hexdigest() for name in files}
-def prepared():return {name:hashlib.sha256((r/'native-engine'/name).read_bytes()).hexdigest() for name in engine}
+def prepared():return {name:hashlib.sha256((r/'OpenSCBW_Core/native-engine'/name).read_bytes()).hexdigest() for name in engine}
 before=sources();engine_before=prepared()
 if not a.skip_build:subprocess.run([sys.executable,str(r/'tests/build_native_host.py'),'addon_sound81','--fast','--skip-prepare'],cwd=r,check=True)
 result=subprocess.run([str(r/'build-native/host/native-addon_sound81'),str(a.core.resolve()),str(a.map.resolve())],cwd=r,text=True,capture_output=True)

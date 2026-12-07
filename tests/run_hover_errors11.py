@@ -5,7 +5,7 @@ Uses the established AWT Canvas shim; this is not a physical Android test.
 """
 from pathlib import Path
 import ast,hashlib,json,os,re,shutil,subprocess
-r=Path(__file__).resolve().parents[1];src=r/'app/src/main/java/org/openbw/androidtest'
+r=Path(__file__).resolve().parents[1];src=r/'OpenSCBW_Android/app/src/main/java/org/openscbw/android'
 b=r/'build-native/hover-errors11';b.mkdir(parents=True,exist_ok=True)
 jdk=r/'.tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64/bin'
 if (jdk/'javac').is_file():os.environ['PATH']=str(jdk)+os.pathsep+os.environ['PATH']
@@ -24,12 +24,12 @@ for node in ast.parse((r/'tests/run_gamepad81.py').read_text()).body:
  if active:
   if isinstance(node,ast.Assign)and any(isinstance(t,ast.Name)and t.id=='harness'for t in node.targets):break
   exec(compile(ast.Module(body=[node],type_ignores=[]),'<hover error Canvas shim>','exec'),globals())
-sources.pop('org/openbw/androidtest/MapScroll79Test.java',None)
+sources.pop('org/openscbw/android/MapScroll79Test.java',None)
 sources['android/graphics/Canvas.java']=sources['android/graphics/Canvas.java'].replace('public int save(){','public AffineTransform transform(){return g.getTransform();}public int save(){')
 sources['android/os/SystemClock.java']='package android.os;public class SystemClock{public static long now;public static long uptimeMillis(){return now;}}'
-sources['org/openbw/androidtest/NativeBridge.java']=re.sub(r'static int value\([^}]+}', 'static int targeting;static int value(int kind,int index){return kind==0?targeting:0;}',sources['org/openbw/androidtest/NativeBridge.java'])
-if 'static int targeting' not in sources['org/openbw/androidtest/NativeBridge.java']:
- sources['org/openbw/androidtest/NativeBridge.java']=sources['org/openbw/androidtest/NativeBridge.java'].replace('class NativeBridge{','class NativeBridge{static int targeting;static int value(int kind,int index){return kind==0?targeting:0;}')
+sources['org/openscbw/android/NativeBridge.java']=re.sub(r'static int value\([^}]+}', 'static int targeting;static int value(int kind,int index){return kind==0?targeting:0;}',sources['org/openscbw/android/NativeBridge.java'])
+if 'static int targeting' not in sources['org/openscbw/android/NativeBridge.java']:
+ sources['org/openscbw/android/NativeBridge.java']=sources['org/openscbw/android/NativeBridge.java'].replace('class NativeBridge{','class NativeBridge{static int targeting;static int value(int kind,int index){return kind==0?targeting:0;}')
 def method(text,signature):
  start=text.index(signature);pos=text.index('{',start)+1;depth=1;end=pos
  while depth:
@@ -42,7 +42,7 @@ feedback=method(surface,'  private void drawCommandFeedback(Canvas c)')
 assert 'drawCommandFeedback(c);' in method(surface,'  private void draw(Canvas c, double dt)'), 'Game render does not call tested feedback'
 methods='\n'.join(method(hud,s)for s in ['  static int number(','  String hotkey(', '  String hint(', '  static Hit terrainHit(', '  float commandErrorTop(','  void commandError(','  void tooltip(Canvas canvas, String text, int width) {','  void tooltip(Canvas canvas, String text, int width, int supplyRace) {','  void tooltip(Canvas canvas, String text, int width, int supplyRace, float bottomLimit) {'])
 assert 'hits.add(terrainHit(NativeBridge.value(14, 0) != 0));' in method(hud,'  void draw(Canvas c, Bitmap world, int width, float zoom, double now)'), 'Terrain tooltip not registered by production HUD'
-sources['org/openbw/androidtest/NativeHud.java']='''package org.openbw.androidtest;import android.graphics.*;import java.util.*;
+sources['org/openscbw/android/NativeHud.java']='''package org.openscbw.android;import android.graphics.*;import java.util.*;
 class NativeHud {
  static final int WORLD_BOTTOM=376;int race;boolean gridHotkeys;float commandScale=1,descriptionScale=1;NativeArt.Font small,errorShadow;NativeArt.PCX console;final Bitmap[]resources=new Bitmap[3],supplyIcons=new Bitmap[3];final List<Hit>hits=new ArrayList<>();
  static final class Hit{RectF rect;String[]fields;int slot=-1,cancel=-1,selectUnit=-1,unload=-1;boolean more,terrainToggle;String help;}
@@ -50,7 +50,7 @@ class NativeHud {
  String requirement(String[]fields){return "";}
  static void image(Canvas c,Bitmap b,float x,float y){if(b!=null)c.drawBitmap(b,x,y,NativeArt.PIXELS);}
 '''+methods+'\n}\n'
-sources['org/openbw/androidtest/HoverErrors11Test.java']=r'''package org.openbw.androidtest;
+sources['org/openscbw/android/HoverErrors11Test.java']=r'''package org.openscbw.android;
 import android.graphics.*;import java.util.*;import java.nio.file.*;import javax.imageio.ImageIO;import java.awt.geom.*;
 public class HoverErrors11Test {
  static int checks,renders;static void check(boolean ok,String why){checks++;if(!ok)throw new AssertionError(why);}
@@ -147,7 +147,7 @@ for name,text in sources.items():
  target=b/name;target.parent.mkdir(parents=True,exist_ok=True);target.write_text(text)
 real=[src/n for n in ['NativeArt.java','CommandHint.java','CommandHover.java','ClassicFontCipher.java','GameLanguage.java','PortText.java']]
 subprocess.run(['javac','-d',str(b/'classes'),*[str(b/n)for n in sources],*map(str,real)],check=True)
-call=subprocess.run(['java','-Djava.awt.headless=true','-cp',str(b/'classes'),'org.openbw.androidtest.HoverErrors11Test',str(assets),str(b),str(r/'app/src/main/assets/native/ui-languages.tsv')],capture_output=True,text=True)
+call=subprocess.run(['java','-Djava.awt.headless=true','-cp',str(b/'classes'),'org.openscbw.android.HoverErrors11Test',str(assets),str(b),str(r/'OpenSCBW_Android/app/src/main/assets/native/ui-languages.tsv')],capture_output=True,text=True)
 print(call.stdout+call.stderr,end='');call.check_returncode()
-files=[src/'NativeSurface.java',src/'NativeHud.java',*real,r/'app/src/main/assets/native/ui-languages.tsv',Path(__file__)]
+files=[src/'NativeSurface.java',src/'NativeHud.java',*real,r/'OpenSCBW_Android/app/src/main/assets/native/ui-languages.tsv',Path(__file__)]
 (r/'validation/hover-errors11.json').write_text(json.dumps({'passed':True,'physicalAndroid':False,'scope':'Production feedback dispatch, original-font Canvas rendering and CommandHover input; status/tooltip bounds and pixel preservation','output':call.stdout.strip(),'sourceSha256':{str(f.relative_to(r)):hashlib.sha256(f.read_bytes()).hexdigest()for f in files}},indent=2)+'\n')

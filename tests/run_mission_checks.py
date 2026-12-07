@@ -11,9 +11,9 @@ sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('maps', type=Path)
 args = parser.parse_args()
-common = ['UPSTREAM.json', 'native/runtime.cpp', 'native/save_state.h', 'native/audio.h',
-          'patches/campaign.patch', 'patches/native-gameplay.patch',
-          'patches/native-revision.patch', 'patches/native-missions.patch', 'patches/native-polish33.patch', 'patches/native-saves34.patch', 'patches/native-campaign36.patch', 'patches/native-finale37.patch', 'patches/native-controls38.patch',
+common = ['OpenSCBW_Core/UPSTREAM.json', 'OpenSCBW_Core/native/runtime.cpp', 'OpenSCBW_Core/native/save_state.h', 'OpenSCBW_Core/native/audio.h',
+          'OpenSCBW_Core/patches/campaign.patch', 'OpenSCBW_Core/patches/native-gameplay.patch',
+          'OpenSCBW_Core/patches/native-revision.patch', 'OpenSCBW_Core/patches/native-missions.patch', 'OpenSCBW_Core/patches/native-polish33.patch', 'OpenSCBW_Core/patches/native-saves34.patch', 'OpenSCBW_Core/patches/native-campaign36.patch', 'OpenSCBW_Core/patches/native-finale37.patch', 'OpenSCBW_Core/patches/native-controls38.patch',
           'scripts/prepare_native.py', 'scripts/prepare_presentation.py',
           'scripts/prepare_feedback.py', 'tests/build_native_host.py',
           'tests/native_fixture.h', 'tests/run_mission_checks.py']

@@ -1,4 +1,4 @@
-package org.openbw.androidtest;
+package org.openscbw.android;
 
 import android.app.*;
 import android.content.*;
@@ -73,7 +73,7 @@ public final class NativeParityInstrumentation extends NativeInstrumentation {
     try {
       output = new File(getTargetContext().getFilesDir(), "native-parity"); output.mkdirs();
       for (File old : output.listFiles()) old.delete();
-      report.put("version", getTargetContext().getPackageManager().getPackageInfo("org.openbw.androidtest", 0).versionName);
+      report.put("version", getTargetContext().getPackageManager().getPackageInfo("org.openscbw.android", 0).versionName);
       report.put("android", Build.VERSION.RELEASE); report.put("abi", Build.SUPPORTED_ABIS[0]);
       recordPackageHashes();
       MainActivity activity = (MainActivity) startActivitySync(new Intent(getTargetContext(), MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
@@ -120,7 +120,7 @@ public final class NativeParityInstrumentation extends NativeInstrumentation {
       task(() -> {check(field(game, "page").equals("custom") && field(game, "modal").equals("map-error"), "Bad map closed setup"); set(game, "modal", "");});
       task(() -> {
         File map = new File(getTargetContext().getCacheDir(), "parity-weave.scx");
-        try (InputStream in = getTargetContext().getAssets().open("native/weave.scx"); FileOutputStream out = new FileOutputStream(map)) {
+        try (InputStream in = getTargetContext().getAssets().open(\"OpenSCBW_Core/native/weave.scx"); FileOutputStream out = new FileOutputStream(map)) {
           byte[] b = new byte[65536]; int n; while ((n = in.read(b)) >= 0) out.write(b, 0, n);
         }
         game.mapsSelected(java.util.Collections.singletonList(new NativeMaps.Staged(map,map.getName())), "");

@@ -119,7 +119,7 @@ def main():
     parser.add_argument('--cxx',default=os.environ.get('CXX'))
     parser.add_argument('--windows-ndk',action='store_true')
     args=parser.parse_args()
-    source=(ROOT/'native-engine/web/campaign_ai.h').read_text(encoding='utf-8')
+    source=(ROOT/'OpenSCBW_Core/native-engine/web/campaign_ai.h').read_text(encoding='utf-8')
     start=source.index('    void ai_random_suicide(int owner) {')
     end=source.index('    void ai_run(thread& t)',start)
     op_start=source.index('            case 31:',end)

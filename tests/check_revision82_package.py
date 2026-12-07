@@ -40,11 +40,11 @@ assert certificate == cert(PREVIOUS) == '40e172ca11ff8be42888388f51b94ffb824382d
 run(BT / 'zipalign', '-c', '-P', '16', '4', APK)
 badging = run(BT / 'aapt2', 'dump', 'badging', APK)
 old_badging = run(BT / 'aapt2', 'dump', 'badging', PREVIOUS)
-assert "name='org.openbw.androidtest' versionCode='82' versionName='1.0.12'" in badging
-assert "name='org.openbw.androidtest' versionCode='81' versionName='1.0.11'" in old_badging
+assert "name='org.openscbw.android' versionCode='82' versionName='1.0.12'" in badging
+assert "name='org.openscbw.android' versionCode='81' versionName='1.0.11'" in old_badging
 assert "minSdkVersion:'26'" in badging and "targetSdkVersion:'35'" in badging
 assert re.findall(r'uses-permission[^\n]+', badging) == re.findall(r'uses-permission[^\n]+', old_badging)
-bridge = (ROOT / 'app/src/main/java/org/openbw/androidtest/NativeBridge.java').read_text()
+bridge = (ROOT / 'OpenSCBW_Android/app/src/main/java/org/openscbw/android/NativeBridge.java').read_text()
 methods = re.findall(r'static native \S+ (\w+)\(', bridge)
 assert {'rawText', 'archiveText', 'campaignEffect', 'mapScenario', 'cursor', 'replayInfo', 'replayOpen', 'replaySeek', 'replayCancelSeek'} <= set(methods)
 libraries = {}
@@ -54,7 +54,7 @@ with zipfile.ZipFile(APK) as package, zipfile.ZipFile(PREVIOUS) as previous:
     entries = {n for n in package.namelist() if n.startswith(('assets/', 'lib/')) and not n.endswith('/')}
     old = {n for n in previous.namelist() if n.startswith(('assets/', 'lib/')) and not n.endswith('/')}
     assert entries == old
-    assert package.read(translation) == (ROOT / 'app/src/main' / translation).read_bytes()
+    assert package.read(translation) == (ROOT / 'OpenSCBW_Android/app/src/main' / translation).read_bytes()
     changed = sorted(n for n in old if package.read(n) != previous.read(n))
     # This update changes code and UI translations only. Both engine binaries must be rebuilt;
     # libsmacker can differ because __FILE__ includes the build checkout path.
@@ -64,7 +64,7 @@ with zipfile.ZipFile(APK) as package, zipfile.ZipFile(PREVIOUS) as previous:
     assert all(package.read(n) == previous.read(n) for n in old if n.startswith('assets/') and n != translation)
     # The same decoder source is rebuilt; its __FILE__ strings include the
     # checkout path, so its binary hash need not equal the previous checkout.
-    assert sha((ROOT / 'vendor/libsmacker/smacker.c').read_bytes()) == 'd2a9adda0f8d36e952cdb44ec2fefbbe1f4146319272e779eed15f6c06a813a5'
+    assert sha((ROOT / 'OpenSCBW_Core/vendor/libsmacker/smacker.c').read_bytes()) == 'd2a9adda0f8d36e952cdb44ec2fefbbe1f4146319272e779eed15f6c06a813a5'
     assert not any(n.lower().endswith(('.mpq', '.p12', '.jks', '.keystore', '.gid', '.fnt', '.wasm', '.html', '.js')) for n in package.namelist())
     dex = b''.join(package.read(n) for n in package.namelist() if n.endswith('.dex'))
     for value in ['Diagnostics / credits', 'Copy', 'Original larvae selection', '+ over camera area', 'Interface language', 'One larva morph per press', 'Invincibility', 'Unlimited supply (200)', 'Controls', 'Gamepad controls', 'DELETE', 'prepareEntry', 'gamepad-controls', 'campaignChoice', 'replaySeek', 'replayCancelSeek', 'replayListBounds', 'drawReplayScrollbar', 'presentReplayAcknowledgement']:
@@ -73,7 +73,7 @@ with zipfile.ZipFile(APK) as package, zipfile.ZipFile(PREVIOUS) as previous:
         assert value.encode() not in dex, value
     for abi, machine in [('arm64-v8a', 183), ('x86_64', 62)]:
         for name in ('libopenbw.so', 'libsmacker.so'):
-            path = ROOT / 'native-libs' / abi / name
+            path = ROOT / 'OpenSCBW_Android/native-libs' / abi / name
             binary = path.read_bytes()
             assert binary == package.read('lib/' + abi + '/' + name)
             assert binary[:6] == b'\x7fELF\x02\x01'
@@ -91,7 +91,7 @@ with zipfile.ZipFile(APK) as package, zipfile.ZipFile(PREVIOUS) as previous:
                 symbols = run(LLVM / 'llvm-nm', '-D', '--defined-only', path)
                 exported = {line.split()[-1] for line in symbols.splitlines() if line.split()}
                 for method in methods:
-                    assert 'Java_org_openbw_androidtest_NativeBridge_' + method in exported, method
+                    assert 'Java_org_openscbw_android_NativeBridge_' + method in exported, method
             libraries[abi + '/' + name] = sha(binary)
 # The isolated packager keeps Gradle outputs outside the synchronized checkout.
 package_proof = json.loads((RELEASE_OUTPUT / 'android-final82.json').read_text())
@@ -101,11 +101,11 @@ for name, digest in package_proof['sourceSha256'].items():
     assert sha((ROOT / name).read_bytes()) == digest, ('packaged source changed', name)
 lint = ET.parse(RELEASE_OUTPUT / 'lint-results-release.xml')
 assert not [i for i in lint.findall('issue') if i.get('severity') in ('Error', 'Fatal')]
-rows = [s.split('\t') for s in (ROOT / 'app/src/main/assets/native/ui-languages.tsv').read_text().splitlines() if s and not s.startswith('#')]
+rows = [s.split('\t') for s in (ROOT / 'OpenSCBW_Android/app/src/main/assets/native/ui-languages.tsv').read_text().splitlines() if s and not s.startswith('#')]
 assert len(rows) == len({s[0] for s in rows}) and all(len(s) == 5 and all(s) for s in rows)
-protocol = (ROOT / 'app/src/main/java/org/openbw/androidtest/NearbyProtocol.java').read_text()
+protocol = (ROOT / 'OpenSCBW_Android/app/src/main/java/org/openscbw/android/NearbyProtocol.java').read_text()
 assert re.search(r'BUILD\s*=\s*80\b', protocol)
-replay_source = (ROOT / 'native/replay.h').read_text()
+replay_source = (ROOT / 'OpenSCBW_Core/native/replay.h').read_text()
 assert re.search(r'ENGINE\s*=\s*81\b', replay_source), 'Existing StarDroid replay compatibility changed'
 # Check only the current change's focused reports. Historical validation files
 # describe their own builds and must never be silently relabelled as current.
@@ -138,7 +138,7 @@ report = {
     'translationRows': len(rows), 'lintErrors': 0,
     'lintWarnings': len([issue for issue in lint.findall('issue') if issue.get('severity') == 'Warning']), 'physicalDevicesTested': False,
     'regressionReports': reports,
-    'sourceSha256': {name: sha((ROOT/name).read_bytes()) for name in ['tests/check_revision82_package.py', 'tests/run_native_build82.py', 'scripts/build_nearby.py', 'app/build.gradle', 'app/src/main/java/org/openbw/androidtest/MainActivity.java', 'app/src/main/assets/native/ui-languages.tsv']},
+    'sourceSha256': {name: sha((ROOT/name).read_bytes()) for name in ['tests/check_revision82_package.py', 'tests/run_native_build82.py', 'scripts/build_nearby.py', 'OpenSCBW_Android/app/build.gradle', 'OpenSCBW_Android/app/src/main/java/org/openscbw/android/MainActivity.java', 'OpenSCBW_Android/app/src/main/assets/native/ui-languages.tsv']},
 }
 (ROOT / 'validation/package-v82.json').write_text(json.dumps(report, indent=2) + '\n')
 print(json.dumps(report, indent=2))

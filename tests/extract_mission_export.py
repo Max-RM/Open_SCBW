@@ -22,7 +22,7 @@ from rebuild_mission_mpq import rebuild
 def extract(source, destination):
     executable = ROOT / 'build-native/host/native-mission-extract'
     executable.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(['g++', '-std=c++17', '-O2', '-I', str(ROOT / 'native-engine'),
+    subprocess.run(['g++', '-std=c++17', '-O2', '-I', str(ROOT / 'OpenSCBW_Core/native-engine'),
                     str(ROOT / 'tests/native_mission_extract.cpp'), '-o', str(executable)], check=True)
     allowed = {m['id'] for m in json.loads((ROOT / 'missions.json').read_text())}
     destination.mkdir(parents=True, exist_ok=True)

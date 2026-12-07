@@ -8,7 +8,7 @@ assert len({m['id'] for m in missions}) == len(missions)
 assert len({m['code'] for m in missions}) == len(missions)
 (r/'web/missions.js').write_text('/* Generated from missions.json. */\nwindow.OpenBWMissions = '+json.dumps(missions,separators=(',',':'))+';\n')
 rows = ',\n        '.join('{'+','.join([str(m['code']),json.dumps(m['id']),json.dumps(m['title']),json.dumps(m['prefix']),str(m['game']=='broodwar').lower()])+'}' for m in missions)
-source = r'''package org.openbw.androidtest;
+source = r'''package org.openscbw.android;
 /** Generated from missions.json; archive paths are an allowlist. */
 final class CampaignCatalog {
     static final Object[][] ALL = {%s};
@@ -23,7 +23,7 @@ final class CampaignCatalog {
     static boolean expansion(int code) { return (Boolean)get(code)[4]; }
 }
 ''' % rows
-(r/'app/src/main/java/org/openbw/androidtest/CampaignCatalog.java').write_text(source)
+(r/'OpenSCBW_Android/app/src/main/java/org/openscbw/android/CampaignCatalog.java').write_text(source)
 header = '// Generated from missions.json.\nstruct web_campaign_entry { int code, player, race; bool expansion; const char* prefix; };\nstatic const web_campaign_entry web_campaigns[] = {\n'
 header += ',\n'.join('    {'+','.join([str(m['code']),str(m['player']),str(m['race']),str(m['game']=='broodwar').lower(),json.dumps(m['prefix'])])+'}' for m in missions)
 header += '\n};\n'

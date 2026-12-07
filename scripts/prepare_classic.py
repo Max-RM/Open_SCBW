@@ -2,7 +2,7 @@
 """Install the original-asset console and local music host after campaign prep."""
 from pathlib import Path
 import shutil
-r=Path(__file__).resolve().parents[1];d=r/'app/src/main/assets/game'
+r=Path(__file__).resolve().parents[1];d=r/'OpenSCBW_Android/app/src/main/assets/game'
 s=(d/'openbw.js').read_text()
 def replace(old,new,count=1):
     global s
@@ -79,7 +79,7 @@ h=h.replace('<div id="music-settings">', '''<div id="testing-settings" hidden><h
 <div id="music-settings">''')
 (d/'index.html').write_text(h)
 for f in ['classic.js','classic.css','music.js','music-worker.js','mpq-decoder.js','portraits.js','portrait-worker.js','testing.js']:shutil.copyfile(r/'web'/f,d/f)
-licenses=r/'app/src/main/assets/licenses';licenses.mkdir(exist_ok=True)
-shutil.copyfile(r/'vendor/libsmacker/COPYING',licenses/'libsmacker-LGPL-2.1.txt')
-shutil.copyfile(r/'vendor/libsmacker/NOTICE.txt',licenses/'libsmacker-NOTICE.txt')
+licenses=r/'OpenSCBW_Android/app/src/main/assets/licenses';licenses.mkdir(exist_ok=True)
+shutil.copyfile(r/'OpenSCBW_Core/vendor/libsmacker/COPYING',licenses/'libsmacker-LGPL-2.1.txt')
+shutil.copyfile(r/'OpenSCBW_Core/vendor/libsmacker/NOTICE.txt',licenses/'libsmacker-NOTICE.txt')
 print('Prepared classic console, animated portraits, music and testing controls.')

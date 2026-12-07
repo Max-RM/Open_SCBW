@@ -4,7 +4,7 @@ No physical controller or Android device is simulated; tests verify routing and 
 """
 from pathlib import Path
 import ast,hashlib,json,os,re,subprocess,shutil
-r=Path(__file__).resolve().parents[1];src=r/'app/src/main/java/org/openbw/androidtest'
+r=Path(__file__).resolve().parents[1];src=r/'OpenSCBW_Android/app/src/main/java/org/openscbw/android'
 jdk=r/'.tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64/bin'
 if (jdk/'javac').is_file():os.environ['PATH']=str(jdk)+os.pathsep+os.environ['PATH']
 b=r/'build-native/gamepad81';b.mkdir(parents=True,exist_ok=True)
@@ -26,7 +26,7 @@ sources['android/graphics/Canvas.java']=sources['android/graphics/Canvas.java'].
 sources['android/graphics/Paint.java']=sources['android/graphics/Paint.java'].replace('public class Paint{','public class Paint{public enum Style{STROKE,FILL}public Style style=Style.FILL;public float stroke=1;public void setStyle(Style s){style=s;}public void setStrokeWidth(float w){stroke=w;}')
 sources['android/graphics/Typeface.java']=sources['android/graphics/Typeface.java'].replace('DEFAULT=new Typeface(),','DEFAULT=new Typeface(),SANS_SERIF=new Typeface(),')
 sources['android/graphics/Canvas.java']=sources['android/graphics/Canvas.java'].replace('public void drawRect(', 'public void drawLine(float x1,float y1,float x2,float y2,Paint p){g.setColor(new java.awt.Color(p.color,true));g.setStroke(new BasicStroke(p.stroke));g.draw(new Line2D.Float(x1,y1,x2,y2));}public void drawRect(').replace('g.fill(new Rectangle2D.Float(l,t,r-l,b-t));','if(p.style==Paint.Style.STROKE){g.setStroke(new BasicStroke(p.stroke));g.draw(new Rectangle2D.Float(l,t,r-l,b-t));}else g.fill(new Rectangle2D.Float(l,t,r-l,b-t));')
-harness=sources.pop('org/openbw/androidtest/MapScroll79Test.java')
+harness=sources.pop('org/openscbw/android/MapScroll79Test.java')
 harness=harness[:harness.index(' public static void main(String[] args)')]
 harness=harness.replace('public class MapScroll79Test','public class Controls81Test').replace(' MapScroll79Test(NativeGlue g)',' Controls81Test(NativeGlue g)')
 harness=harness.replace('boolean pinchZoom,','boolean controlGroups=true,pinchZoom,')
@@ -218,7 +218,7 @@ harness+='''
 }
 class NativeMaps{static String label(File f){return f==null?"Practice map":f.getName();}}
 '''
-sources['org/openbw/androidtest/Controls81Test.java']=harness
+sources['org/openscbw/android/Controls81Test.java']=harness
 sources['android/content/SharedPreferences.java']='''package android.content;import java.util.*;public class SharedPreferences{HashMap<String,String>data=new HashMap<>();public String getString(String k,String d){return data.getOrDefault(k,d);}public Editor edit(){return new Editor();}public class Editor{public Editor putString(String k,String v){data.put(k,v);return this;}public void apply(){}}}'''
 sources['android/os/SystemClock.java']='package android.os;public class SystemClock{public static long now;public static long uptimeMillis(){return now;}}'
 # Constants come from the exact Android SDK used by the APK, not a private mapping.
@@ -235,8 +235,8 @@ sources['android/view/MotionEvent.java']=sources['android/view/MotionEvent.java'
  public int getSource(){return source;}public float getAxisValue(int a){return axes.getOrDefault(a,0f);}
  int action;''')
 sources['android/view/InputDevice.java']='''package android.view;public class InputDevice{public static final int SOURCE_GAMEPAD=1025,SOURCE_JOYSTICK=16777232;public static boolean connected=true;public int getSources(){return SOURCE_GAMEPAD|SOURCE_JOYSTICK;}public static InputDevice getDevice(int id){return connected?new InputDevice():null;}public MotionRange getMotionRange(int axis,int source){return new MotionRange();}public static class MotionRange{public float getFlat(){return .1f;}}}'''
-sources['org/openbw/androidtest/NativeHud.java']=sources['org/openbw/androidtest/NativeHud.java'].replace('class NativeHud {','class NativeHud {boolean gridHotkeys;String hint(Hit h){return h.fields==null?h.help:h.fields[1];}')
-sources['org/openbw/androidtest/NativeHud.java']=sources['org/openbw/androidtest/NativeHud.java'].replace('boolean more;', 'boolean more,terrainToggle;')
+sources['org/openscbw/android/NativeHud.java']=sources['org/openscbw/android/NativeHud.java'].replace('class NativeHud {','class NativeHud {boolean gridHotkeys;String hint(Hit h){return h.fields==null?h.help:h.fields[1];}')
+sources['org/openscbw/android/NativeHud.java']=sources['org/openscbw/android/NativeHud.java'].replace('boolean more;', 'boolean more,terrainToggle;')
 hud_source=(src/'NativeHud.java').read_text()
 def hud_method(name):
  m=re.search(r'^  (?:static )?(?:void|Bitmap) '+name+r'\(',hud_source,re.M);assert m,name
@@ -246,16 +246,16 @@ def hud_method(name):
   elif hud_source[end]=='}':depth-=1
   end+=1
  return hud_source[m.start():end]
-sources['org/openbw/androidtest/NativeHud.java']=sources['org/openbw/androidtest/NativeHud.java'].replace(' static final int WORLD_BOTTOM=376;',
+sources['org/openscbw/android/NativeHud.java']=sources['org/openscbw/android/NativeHud.java'].replace(' static final int WORLD_BOTTOM=376;',
  ' NativeArt.Font large,small;byte[]dialogGrp;int[]palette=new int[256];Map<String,Bitmap>panels=new HashMap<>();float resourceScale=1;Bitmap[]resources=new Bitmap[3],supplyIcons=new Bitmap[3];\n'+
  '\n'.join(hud_method(n) for n in ['panel','image','drawResources'])+'\n static final int WORLD_BOTTOM=376;')
 
-bridge=sources['org/openbw/androidtest/NativeBridge.java']
+bridge=sources['org/openscbw/android/NativeBridge.java']
 bridge=bridge.replace('static int commands;static void command(int a,int b,int c,int d,int e){commands++;}static int value(int a,int b){return 0;}', '''static int commands,lastOp,selection;static int[]groups=new int[10];static ArrayList<int[]>calls=new ArrayList<>();
  static void command(int a,int b,int c,int d,int e){commands++;lastOp=a;calls.add(new int[]{a,b,c,d,e});if(a==25){if(c==1)groups[b]=selection;else selection=groups[b];}}
  static String text(int id){return "800\\t600\\t24\\t60\\t2\\t0\\t0\\t24\\t60";}static int value(int a,int b){return a==21?groups[b]:0;}static int matches(int op,int a,int b){int n=0;for(int[]x:calls)if(x[0]==op&&x[1]==a&&x[2]==b)n++;return n;}
  static int count(int op){int n=0;for(int[]x:calls)if(x[0]==op)n++;return n;}''')
-sources['org/openbw/androidtest/NativeBridge.java']=bridge
+sources['org/openscbw/android/NativeBridge.java']=bridge
 # Desktop/controller settings intentionally have no App Options entry anymore.
 activity_source=(src/'MainActivity.java').read_text()
 for callback in ['requestDesktopSettings','requestGamepadSettings','requestControlSettings']:
@@ -265,7 +265,7 @@ for name,text in sources.items():
 real=[src/n for n in ['DesktopSettings.java','GamepadControls.java','GamepadSettings.java','NativeArt.java','NativeGlue.java','NativeResults.java','CommandHint.java','MenuLabels.java','MenuHotkeys.java','ClassicFontCipher.java','GameLanguage.java','PortText.java']]
 jar=r/'build-native/json-20240303.jar'
 subprocess.run(['javac','-cp',str(jar),'-d',str(b/'classes'),*[str(b/n) for n in sources],*map(str,real)],check=True)
-result=subprocess.run(['java','-Djava.awt.headless=true','-cp',str(b/'classes')+':'+str(jar),'org.openbw.androidtest.Controls81Test',str(assets),str(b),str(r/'app/src/main/assets/native/ui-languages.tsv')],capture_output=True,text=True)
+result=subprocess.run(['java','-Djava.awt.headless=true','-cp',str(b/'classes')+':'+str(jar),'org.openscbw.android.Controls81Test',str(assets),str(b),str(r/'OpenSCBW_Android/app/src/main/assets/native/ui-languages.tsv')],capture_output=True,text=True)
 print(result.stdout+result.stderr,end='');result.check_returncode()
-files=[src/'MainActivity.java',r/'app/src/main/assets/native/ui-languages.tsv',src/'NativeSurface.java',src/'NativeBridge.java',src/'NativeHud.java',*real,Path(__file__)]
+files=[src/'MainActivity.java',r/'OpenSCBW_Android/app/src/main/assets/native/ui-languages.tsv',src/'NativeSurface.java',src/'NativeBridge.java',src/'NativeHud.java',*real,Path(__file__)]
 (r/'validation/gamepad-v81.json').write_text(json.dumps({'passed':True,'physicalAndroid':False,'methods':names+['touch'],'result':result.stdout.strip(),'sourceSha256':{str(f.relative_to(r)):hashlib.sha256(f.read_bytes()).hexdigest() for f in files}},indent=2)+'\n')

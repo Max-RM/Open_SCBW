@@ -1,4 +1,4 @@
-package org.openbw.androidtest;
+package org.openscbw.android;
 import android.content.*;
 import android.graphics.*;
 import android.os.*;
@@ -17,7 +17,7 @@ public final class NativeBriefingInstrumentation extends NativeInstrumentation {
   }
   @Override public void onStart(){Bundle result=new Bundle();try{
     output=new File(getTargetContext().getExternalFilesDir(null),"native-briefing39");output.mkdirs();recordPackageHashes();
-    report.put("version",getTargetContext().getPackageManager().getPackageInfo("org.openbw.androidtest",0).versionName);report.put("originalGameAssets",true);
+    report.put("version",getTargetContext().getPackageManager().getPackageInfo("org.openscbw.android",0).versionName);report.put("originalGameAssets",true);
     MainActivity activity=(MainActivity)startActivitySync(new Intent(getTargetContext(),MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));waitForIdleSync();
     runOnMainSync(()->{game=new NativeSurface(activity);game.shutdown();});((Thread)field(game,"worker")).join(15000);
     check(!((Thread)field(game,"worker")).isAlive(),"Background engine still running");

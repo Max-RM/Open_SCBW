@@ -8,7 +8,7 @@ from pathlib import Path
 import hashlib, json, os, re, subprocess
 
 root = Path(__file__).resolve().parents[1]
-src = root/'app/src/main/java/org/openbw/androidtest'
+src = root/'OpenSCBW_Android/app/src/main/java/org/openscbw/android'
 menu = root/'build-native/menu76'
 out = root/'build-native/graphics87'
 out.mkdir(parents=True, exist_ok=True)
@@ -59,16 +59,16 @@ sources['android/graphics/Bitmap.java'] = sources['android/graphics/Bitmap.java'
     'public void setPixels(int[]p,int o,int s,int x,int y,int w,int h){image.setRGB(x,y,w,h,p,o,s);}public void recycle()')
 sources['android/graphics/Color.java'] = sources['android/graphics/Color.java'].replace('public static int WHITE=', 'public static int BLACK=0xff000000;public static int WHITE=')
 sources['android/util/Log.java'] = 'package android.util;public class Log{public static int w(String t,String m,Throwable e){return 0;}}'
-bridge = (menu/'org/openbw/androidtest/NativeBridge.java').read_text(encoding='utf-8')
+bridge = (menu/'org/openscbw/android/NativeBridge.java').read_text(encoding='utf-8')
 bridge = bridge.replace('final class NativeBridge {','final class NativeBridge {static int value(int k,int i){return 0;}')
 bridge = bridge.replace('movieOpen(byte[] b,boolean audio){throw new UnsupportedOperationException();}',
     'movieOpen(byte[] b,boolean audio){if(b.length!=1||b[0]!=87)throw new UnsupportedOperationException();return new int[]{1,2,2,8,42};}')
 bridge = bridge.replace('movieFrame(int id,double t,boolean loop,Bitmap bitmap){}',
     'movieFrame(int id,double t,boolean loop,Bitmap bitmap){bitmap.setPixels(new int[]{-1,0xff000000,0xff000000,-1},0,2,0,0,2,2);}')
-sources['org/openbw/androidtest/NativeBridge.java'] = bridge
+sources['org/openscbw/android/NativeBridge.java'] = bridge
 hud = (src/'NativeHud.java').read_text(encoding='utf-8')
 start = hud.index('  Bitmap panel('); end = hud.index('\n  void draw(', start)
-sources['org/openbw/androidtest/HudPanel.java'] = '''package org.openbw.androidtest;
+sources['org/openscbw/android/HudPanel.java'] = '''package org.openscbw.android;
 import android.graphics.*;import java.util.*;class HudPanel{
 final Map<String,Bitmap> panels=new HashMap<>();byte[] dialogGrp;int[] palette;
 ''' + hud[start:end] + '\n}'
@@ -78,6 +78,6 @@ for name, content in sources.items():
     path.write_text(content, encoding='utf-8'); files.append(path)
 real = [src/n for n in ['NativeArt.java','NativeGlue.java','NativePortrait.java','GameLanguage.java','PortText.java','ClassicFontCipher.java','MenuLabels.java']]
 subprocess.run(['javac','-encoding','UTF-8','-d',str(out/'classes'),*map(str,files+real),str(root/'tests/Graphics87Test.java')],check=True)
-subprocess.run(['java','-Djava.awt.headless=true','-cp',str(out/'classes'),'org.openbw.androidtest.Graphics87Test',str(menu/'assets'),str(out)],check=True)
+subprocess.run(['java','-Djava.awt.headless=true','-cp',str(out/'classes'),'org.openscbw.android.Graphics87Test',str(menu/'assets'),str(out)],check=True)
 (out/'audit.json').write_text(json.dumps({'bitmapDrawSites':calls,'physicalAndroidTested':False,
     'sourceSha256':{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in real+[src/'NativeSurface.java',src/'NativeHud.java']}},indent=2)+'\n',encoding='utf-8')

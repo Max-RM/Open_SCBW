@@ -21,13 +21,13 @@ fixture_dir = Path(os.environ.get('OPENBW_TEST_MPQS', '/tmp/openbw-test-data'))
 report = {'checks': []}
 work = Path(tempfile.mkdtemp(prefix='openbw-export-test-'))
 classes = work / 'classes'; classes.mkdir()
-with tarfile.open(ROOT / json.loads((ROOT/'UPSTREAM.json').read_text())['source_archive']['file']) as archive:
+with tarfile.open(ROOT / json.loads((ROOT/'OpenSCBW_Core/UPSTREAM.json').read_text())['source_archive']['file']) as archive:
     reader_path = work / 'scdat_reference.py'
     reader_path.write_bytes(archive.extractfile('web/scdat.py').read())
 spec = importlib.util.spec_from_file_location('scdat_reference', reader_path)
 reader = importlib.util.module_from_spec(spec); spec.loader.exec_module(reader)
 subprocess.run(['java', '-jar', str(tools / 'ecj.jar'), '-source', '1.8', '-target', '1.8', '-proc:none', '-d', str(classes),
-    str(ROOT / 'app/src/main/java/org/openbw/androidtest/MissionBundle.java'), str(ROOT / 'tests/ExportHarness.java')], check=True)
+    str(ROOT / 'OpenSCBW_Android/app/src/main/java/org/openscbw/android/MissionBundle.java'), str(ROOT / 'tests/ExportHarness.java')], check=True)
 
 
 def run(mpq, bundle, names, success=True):
@@ -60,7 +60,7 @@ for mpq in sorted(fixture_dir.glob('*')):
 
 # A sparse, valid MPQ with payloads beyond 600 MB checks large offsets under
 # a 48 MB Java heap, without including any actual game assets in the fixture.
-names = (ROOT / 'app/src/main/assets/missions/terran01-files.txt').read_text().splitlines()
+names = (ROOT / 'OpenSCBW_Android/app/src/main/assets/missions/terran01-files.txt').read_text().splitlines()
 hashes = bytearray(b'\xff' * (32 * 16)); blocks = bytearray()
 payloads = []; offset = 607_000_000
 for i, name in enumerate(names):

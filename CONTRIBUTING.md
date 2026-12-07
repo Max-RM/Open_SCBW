@@ -18,7 +18,7 @@ Do not attach game MPQs, installation archives, signing keys, or private credent
 
 Keep changes focused and explain what user-visible problem they solve. Run the relevant tests, report which checks ran, and distinguish automated testing from physical-device verification. Preserve imported files, saves, profiles, and touch preferences during upgrades.
 
-Engine changes belong in the patch/preparation workflow, with native libraries rebuilt for both supported ABIs. The generated `native-engine/` directory is not the maintained source. Do not change package IDs, save-format markers, or multiplayer compatibility identifiers solely to rename old internal labels.
+Engine changes belong in the patch/preparation workflow, with native libraries rebuilt for both supported ABIs. The generated `OpenSCBW_Core/native-engine/` directory is not the maintained source. Do not change package IDs, save-format markers, or multiplayer compatibility identifiers solely to rename old internal labels.
 
 Follow the classic interface's fonts, normal/hover colors, and rounded borders. Check text wrapping, touch targets, overlays, and clipping at more than one interface size. New controls should be usable on touch devices without a mouse or keyboard.
 

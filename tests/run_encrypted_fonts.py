@@ -18,7 +18,7 @@ a = p.parse_args()
 b = r/'build-native/encrypted76'; b.mkdir(parents=True, exist_ok=True)
 menu = r/'build-native/menu76'; imported = r/'build-native/import76'
 extract = menu/'extract-interface'; assets = b/'assets'
-src = r/'app/src/main/java/org/openbw/androidtest'
+src = r/'OpenSCBW_Android/app/src/main/java/org/openscbw/android'
 jar = r/'build-native/json-20240303.jar'
 
 def run(command):
@@ -30,7 +30,7 @@ def run(command):
 # Use the same base archive importer as Import game files, including interface
 # installation and sparse reconstruction, rather than installing loose PCXs.
 install = b/'RealImport76.java'
-install.write_text('''package org.openbw.androidtest;
+install.write_text('''package org.openscbw.android;
 import java.io.*;import java.util.*;
 class RealImport76 {public static void main(String[]a)throws Exception {
  File dir=new File(a[1]);dir.mkdirs();String result;
@@ -48,7 +48,7 @@ class RealImport76 {public static void main(String[]a)throws Exception {
 }}''')
 run(['javac', '-cp', str(imported/'classes')+':'+str(jar), '-d', b, install])
 import_result = run(['java', '-Xmx128m', '-cp', str(b)+':'+str(imported/'classes')+':'+str(jar),
-                    'org.openbw.androidtest.RealImport76', a.starcraft, b/'installed', b/'cache'])
+                    'org.openscbw.android.RealImport76', a.starcraft, b/'installed', b/'cache'])
 names = {'rez/'+n+'.bin' for n in ['glumain', 'glucmpgn', 'gluexpcmpgn', 'glulogin']}
 names |= {'glue/'+pal+'/'+file for pal in ['palmm','palnl','palcs']
           for file in ['backgnd.pcx','tfont.pcx','teffect.pcx','dlg.grp','tile.grp']}
@@ -75,7 +75,7 @@ try:
     classes = b/'classes'
     run(['javac','-cp',menu/'classes','-d',classes,r/'tests/EncryptedFontTest.java'])
     command = ['java','-Djava.awt.headless=true','-cp',str(classes)+':'+str(menu/'classes'),
-               'org.openbw.androidtest.EncryptedFontTest',assets,b]
+               'org.openscbw.android.EncryptedFontTest',assets,b]
     if a.reference_fonts: command.append(a.reference_fonts)
     result = run(command)
     report = {'version':'1.0.7','versionCode':77,'passed':True,'physicalAndroid':False,
@@ -88,14 +88,14 @@ try:
         old = b/'baseline'; old.mkdir(exist_ok=True)
         with zipfile.ZipFile(a.baseline_source) as z:
             (old/'NativeArt.java').write_bytes(z.read(next(n for n in z.namelist() if n.endswith('/NativeArt.java'))))
-        (old/'OldFontTest.java').write_text('''package org.openbw.androidtest;
+        (old/'OldFontTest.java').write_text('''package org.openscbw.android;
 import java.nio.file.*;class OldFontTest{public static void main(String[]a){NativeBridge.root=Paths.get(a[0]);
 NativeArt art=new NativeArt();NativeArt.PCX tint=art.pcx("glue/palcs/tfont.pcx",false,-1),bg=art.pcx("glue/palcs/backgnd.pcx",false,-1);
 for(String s:new String[]{"8","10","14","16","16x"})if(!art.font(s,tint,bg.palette,1).fallback)throw new AssertionError("Baseline unexpectedly read encrypted font");
 System.out.println("REPRODUCED 1.0.5: all five menu fonts fall back on the same actual archives.");}}''')
         run(['javac','-cp',menu/'classes','-d',old,old/'NativeArt.java',old/'OldFontTest.java'])
         report['baseline'] = run(['java','-cp',str(old)+':'+str(menu/'classes'),
-            'org.openbw.androidtest.OldFontTest',assets]).strip()
+            'org.openscbw.android.OldFontTest',assets]).strip()
     (r/'validation/encrypted-fonts-v1.0.7.json').write_text(json.dumps(report,indent=2)+'\n')
     print(import_result + result + report.get('baseline',''))
 finally:

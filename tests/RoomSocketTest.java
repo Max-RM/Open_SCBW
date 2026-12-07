@@ -1,4 +1,4 @@
-package org.openbw.androidtest;
+package org.openscbw.android;
 import java.net.*;import java.util.*;import java.util.concurrent.*;
 /** Production room protocol and AES-GCM/reliable transport across fourteen actual TCP lanes. */
 public final class RoomSocketTest {

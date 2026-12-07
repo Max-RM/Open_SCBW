@@ -14,7 +14,7 @@ p.add_argument('emperor_map', type=Path)
 p.add_argument('--output', type=Path, default=ROOT/'validation/native-revision40-host-v40.json')
 args = p.parse_args()
 exe = ROOT/'build-native/host/native-revision40'
-weave = ROOT/'app/src/main/assets/native/weave.scx'
+weave = ROOT/'OpenSCBW_Android/app/src/main/assets/native/weave.scx'
 out = ROOT/'build-native/revision40-release'
 out.mkdir(parents=True, exist_ok=True)
 cases = [
@@ -42,10 +42,10 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
 sha = lambda f: hashlib.sha256(f.read_bytes()).hexdigest()
 sources = [
     'tests/native_revision40.cpp', 'tests/run_revision40.py', 'tests/build_native_host.py',
-    'native/runtime.cpp', 'native/save_state.h', 'scripts/prepare_native.py',
-    'scripts/prepare_feedback.py', 'scripts/prepare_presentation.py', 'UPSTREAM.json',
-    'app/src/main/assets/native/weave.scx',
-] + [str(f.relative_to(ROOT)) for f in sorted((ROOT/'patches').glob('*.patch'))]
+    'OpenSCBW_Core/native/runtime.cpp', 'OpenSCBW_Core/native/save_state.h', 'scripts/prepare_native.py',
+    'scripts/prepare_feedback.py', 'scripts/prepare_presentation.py', 'OpenSCBW_Core/UPSTREAM.json',
+    'OpenSCBW_Android/app/src/main/assets/native/weave.scx',
+] + [str(f.relative_to(ROOT)) for f in sorted((ROOT/'OpenSCBW_Core/patches').glob('*.patch'))]
 report = dict(version='0.40', passed=all(r['passed'] for r in results),
               originalCoreAssets=True, fullPlaythrough=False, cases=results,
               binarySha256=sha(exe), sourceSha256={name:sha(ROOT/name) for name in sources},

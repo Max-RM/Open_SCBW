@@ -1,6 +1,6 @@
 .tools
 .gradle/
-app/build/
+build/
 build-native/*
 !build-native/json-20240303.jar
 !build-native/nearby-weave.chk
@@ -24,3 +24,6 @@ signing/
 *.MPQ
 Install.exe
 install.exe
+
+/TMP
+/ETC

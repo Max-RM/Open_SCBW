@@ -1,4 +1,4 @@
-package org.openbw.androidtest;
+package org.openscbw.android;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;

@@ -4,7 +4,7 @@ from pathlib import Path
 import hashlib, json, subprocess
 
 r = Path(__file__).resolve().parents[1]
-src = r / 'app/src/main/java/org/openbw/androidtest'
+src = r / 'OpenSCBW_Android/app/src/main/java/org/openscbw/android'
 build = r / 'build-native/protocol80'
 build.mkdir(parents=True, exist_ok=True)
 jar = r / 'build-native/json-20240303.jar'
@@ -13,7 +13,7 @@ names = ['NearbyProtocol', 'NearbyMatch', 'MatchSetup', 'MatchSnapshot', 'Nearby
 files = [src / (name + '.java') for name in names] + [r / 'tests/NearbyProtocolTest.java']
 subprocess.run(['java', '-jar', str(r / '.tools/ecj.jar'), '-source', '1.8', '-target', '1.8',
                 '-proc:none', '-classpath', str(jar), '-d', str(build), *map(str, files)], check=True)
-result = subprocess.run(['java', '-cp', str(build) + ':' + str(jar), 'org.openbw.androidtest.NearbyProtocolTest',
+result = subprocess.run(['java', '-cp', str(build) + ':' + str(jar), 'org.openscbw.android.NearbyProtocolTest',
                          str(r / 'build-native/nearby-weave.chk'), str(r / 'build-native/map80')],
                         check=True, capture_output=True, text=True)
 print(result.stdout, end='')

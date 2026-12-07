@@ -1,4 +1,4 @@
-# StarDroid player guide
+# StarCraft player guide
 
 [Back to the project](../README.md)
 
@@ -6,7 +6,7 @@
 
 Follow the [installation instructions](../README.md#install) to import a complete Remastered installation or original MPQ game files. **App Options → Import game files** offers **Installation folder** and **Files or archives**. The latter detects original MPQs and complete installations automatically. **Installed content** shows what is available.
 
-Install the StarDroid **APK**. Import files from your own StarCraft installation, not the StarDroid developer source ZIP or GitHub “Source code” downloads. Those archives contain the app's code and test files, not a playable copy of the game.
+Install the StarCraft **APK**. Import files from your own StarCraft installation, not the StarCraft developer source ZIP or GitHub “Source code” downloads. Those archives contain the app's code and test files, not a playable copy of the game.
 
 **Installation folder** accepts folders containing original MPQ files and complete Remastered installations. Select the StarCraft folder containing both `Data` and `.build.info`; a single installation inside a surrounding folder is also detected. If several installations are found, select one of their folders. Selecting `Data` alone is not enough: go back to its parent folder. A complete Remastered installation takes priority over loose files elsewhere in the selected folder.
 
@@ -16,7 +16,7 @@ The **Game-data patch** line is a version diagnostic. “Invalid or unsupported 
 
 If the patch line says **Developer test data — import StarCraft game files**, it has identified a known test file from the developer source. Import your actual StarCraft game files through **Import game files**; you do not need to uninstall the app.
 
-Importing copies content into the selected app storage. Keep the original archives elsewhere: uninstalling StarDroid or clearing Android app data removes local imports, settings, statistics and saves, including app-specific SD-card files. Android backup is disabled for this app. Update by installing the matching signed APK over the existing app.
+Importing copies content into the selected app storage. Keep the original archives elsewhere: uninstalling StarCraft or clearing Android app data removes local imports, settings, statistics and saves, including app-specific SD-card files. Android backup is disabled for this app. Update by installing the matching signed APK over the existing app.
 
 Use **Import** in the custom-game or host map selector for `.scm`, `.scx`, ZIP and RAR map collections. Campaign bundles belong in **Import game files**. The replay browser also accepts `.rep` files, ZIPs and RARs. Select every part together for a split RAR. See [archive import instructions](IMPORTING-ARCHIVES.md). The included community map is **Weave**; additional game maps are not bundled.
 
@@ -28,9 +28,9 @@ Open **App Options → Languages**. **App and game text** controls menus, settin
 
 Language choices show when content is missing or only partly installed. An unavailable choice shows an error without changing your setting. For partial content, the message lists what is missing before you choose whether to use the available files. **Use app text only** keeps a built-in app translation even when matching game text is absent; it does not install translated unit names or voices. A language folder containing shared artwork or effects is not enough.
 
-Cinematics display imported SRT subtitles for the selected campaign language when available. Captions follow the movie's playback time and pause with it. Missing subtitles use an installed fallback; StarDroid does not generate translations or download voice packs.
+Cinematics display imported SRT subtitles for the selected campaign language when available. Captions follow the movie's playback time and pause with it. Missing subtitles use an installed fallback; StarCraft does not generate translations or download voice packs.
 
-Download the desired language in your own StarCraft installation before copying its `Data` folder and matching `.build.info`. If an older StarDroid import omitted a downloaded language, import the complete installation again. Do not clear app data. Change these settings from the main menu; a match must end before switching game-content languages.
+Download the desired language in your own StarCraft installation before copying its `Data` folder and matching `.build.info`. If an older StarCraft import omitted a downloaded language, import the complete installation again. Do not clear app data. Change these settings from the main menu; a match must end before switching game-content languages.
 
 ## Player statistics
 
@@ -134,7 +134,7 @@ The cache holds working copies of imported content. Build 80 removes empty archi
 
 Open **App Options → Game data storage → Change data storage** from the main menu. Select a detected writable removable SD card or internal storage. Existing imported archives, campaign content and custom maps are copied and verified before switching locations and removing the old copies. Future imports use the selected location. Saves, replays, profiles, settings and working caches stay internal.
 
-The SD-card folder is `Android/data/org.openbw.androidtest/files/game-data`. Android removes app-specific files when the app is uninstalled. Keep your original archives separately. Moving requires free space for the copied files plus a small reserve and is unavailable during a match, replay or multiplayer connection. If the selected card is removed, reinsert it before playing or moving the data back. The app does not silently start using a different folder.
+The SD-card folder is `Android/data/org.openscbw.android/files/game-data`. Android removes app-specific files when the app is uninstalled. Keep your original archives separately. Moving requires free space for the copied files plus a small reserve and is unavailable during a match, replay or multiplayer connection. If the selected card is removed, reinsert it before playing or moving the data back. The app does not silently start using a different folder.
 
 ### Saving and campaign progress
 
@@ -158,9 +158,9 @@ Build 81 adds **Load Replay** in the campaign-selection menu. Use **Save Replay*
 
 During playback, pause or resume, choose 1×–8× speed, switch between everyone's view and individual players, or restart. In build 82, tap or drag the red timeline to seek forward or backward. The display shows “Seeking…” while the engine catches up. Your pause and speed settings are retained. Playback is read-only: orders, cheats and game saves are disabled.
 
-Use the same StarDroid build and game data for StarDroid recordings. Older computer recordings without AI settings, campaign recordings, resumed saves and cheated matches are not supported. Classic human-only Melee/Free-for-All files are accepted, but original-executable parity has not been verified. Remastered extensions and other game types are rejected with an explanation.
+Use the same StarCraft build and game data for StarCraft recordings. Older computer recordings without AI settings, campaign recordings, resumed saves and cheated matches are not supported. Classic human-only Melee/Free-for-All files are accepted, but original-executable parity has not been verified. Remastered extensions and other game types are rejected with an explanation.
 
-The campaign-fix revision of **1.1** changes simulation rules. Earlier StarDroid recordings need the APK that recorded them; their files are retained. Both nearby multiplayer devices must use this revised APK, even when both display version 1.1.
+The campaign-fix revision of **1.1** changes simulation rules. Earlier StarCraft recordings need the APK that recorded them; their files are retained. Both nearby multiplayer devices must use this revised APK, even when both display version 1.1.
 
 Older interface imports may not include the original load-menu artwork. The replay browser fits the available original menu layout automatically, including its filename list, scrollbar and information window. Import and Export sit side by side, with **Delete** centered below them at the bottom. Replay buttons use transparent backgrounds and the original menu font. Importing the original StarCraft or Brood War CD archive again supplies the load-menu assets automatically. Saving or exporting a replay shows an in-game red confirmation with OK.
 

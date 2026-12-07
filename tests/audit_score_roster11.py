@@ -16,7 +16,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--maps', type=Path, default=ROOT / 'build-native/score-names11')
 parser.add_argument('--report', type=Path, default=ROOT / 'validation/score-roster-audit11.json')
 args = parser.parse_args()
-catalog = json.loads((ROOT / 'app/src/main/assets/native/missions.json').read_text())
+catalog = json.loads((ROOT / 'OpenSCBW_Android/app/src/main/assets/native/missions.json').read_text())
 controller_names = {
     0: 'inactive', 1: 'computer in game', 2: 'occupied human',
     3: 'rescue passive', 4: 'rescue active', 5: 'computer slot',
@@ -118,7 +118,7 @@ report = {
     'maps': maps,
     'sourceSha256': {
         str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
-        for path in (Path(__file__), ROOT / 'app/src/main/assets/native/missions.json')
+        for path in (Path(__file__), ROOT / 'OpenSCBW_Android/app/src/main/assets/native/missions.json')
     },
 }
 args.report.write_text(json.dumps(report, indent=2) + '\n')

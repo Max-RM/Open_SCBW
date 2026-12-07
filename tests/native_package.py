@@ -20,9 +20,9 @@ def run(*args):
     return subprocess.check_output([str(a) for a in args], text=True)
 
 # The removed external Zerg bot must be absent from both source inputs and APK.
-for relative in ('vendor/ZZZKBot-7183e37b6b41.tar.gz', 'vendor/bwapi-48124ba8ed1b.tar.gz', 'native/bot_fatal.h', 'app/src/main/assets/game/openbw-bot.wasm'):
+for relative in ('OpenSCBW_Core/vendor/ZZZKBot-7183e37b6b41.tar.gz', 'OpenSCBW_Core/vendor/bwapi-48124ba8ed1b.tar.gz', 'OpenSCBW_Core/native/bot_fatal.h', 'OpenSCBW_Android/app/src/main/assets/game/openbw-bot.wasm'):
     assert not (ROOT/relative).exists(), 'Retired bot input remains: '+relative
-upstream=json.loads((ROOT/'UPSTREAM.json').read_text())
+upstream=json.loads((ROOT/'OpenSCBW_Core/UPSTREAM.json').read_text())
 with tarfile.open(ROOT/upstream['source_archive']['file']) as source:
     assert not any(m.name=='web/bot' or m.name.startswith('web/bot/') for m in source)
 assert 'botDependencies' not in json.loads((ROOT/'ENGINE-BUILD.json').read_text())
@@ -35,10 +35,10 @@ assert 'v2): true' in signature and 'v3): true' in signature
 run(BT / 'zipalign', '-c', '-P', '16', '4', APK)
 badging = run(BT / 'aapt', 'dump', 'badging', APK)
 assert "versionCode='47' versionName='0.46'" in badging
-assert "name='org.openbw.androidtest'" in badging
+assert "name='org.openscbw.android'" in badging
 assert "sdkVersion:'26'" in badging
 assert 'android.permission.INTERNET' not in badging
-bridge = (ROOT / 'app/src/main/java/org/openbw/androidtest/NativeBridge.java').read_text()
+bridge = (ROOT / 'OpenSCBW_Android/app/src/main/java/org/openscbw/android/NativeBridge.java').read_text()
 methods = re.findall(r'static native \S+ (\w+)\(', bridge)
 libraries = []
 with zipfile.ZipFile(APK) as z:
@@ -52,7 +52,7 @@ with zipfile.ZipFile(APK) as z:
         assert z.read(n) == (ROOT / 'build-native/apk' / n).read_bytes()
     for abi, machine in [('arm64-v8a', 183), ('x86_64', 62)]:
         for name in ['libopenbw.so', 'libsmacker.so']:
-            p = ROOT / 'native-libs' / abi / name
+            p = ROOT / 'OpenSCBW_Android/native-libs' / abi / name
             b = p.read_bytes()
             assert z.read('lib/' + abi + '/' + name) == b
             assert b[:6] == b'\x7fELF\x02\x01'
@@ -70,7 +70,7 @@ with zipfile.ZipFile(APK) as z:
             exports = run(LLVM / 'llvm-nm' if (LLVM / 'llvm-nm').exists() else 'nm', '-D', '--defined-only', p)
             if name == 'libopenbw.so':
                 for method in methods:
-                    assert 'Java_org_openbw_androidtest_NativeBridge_' + method in exports
+                    assert 'Java_org_openscbw_android_NativeBridge_' + method in exports
             dependencies = re.findall(r'NEEDED.*?\[(.*?)\]', run(LLVM / 'llvm-readelf' if (LLVM / 'llvm-readelf').exists() else 'readelf', '-d', p))
             assert set(dependencies) <= {'libsmacker.so', 'libjnigraphics.so', 'libdl.so', 'libm.so', 'libc.so'}
             libraries.append(dict(abi=abi, file=name, sha256=hashlib.sha256(b).hexdigest(),
@@ -148,7 +148,7 @@ focused_ui=read_report('revision46-android')
 focused_ui_verified=(focused_ui.get('passed') is True and focused_ui.get('apkSha256')==apk_hash and focused_ui.get('testApkSha256')==test_apk_hash)
 release_ready = (focused_ui_verified and focused_verified and briefing_verified and reader_verified and objectives_verified and controls_verified and real_verified and branches_verified and world_verified and audit_verified and archive_verified and saves_verified and save_android_verified and hover_verified and missions_verified and export_verified and all(android_suites.values()) and matrix_verified and presentation_verified
                  and imports_verified and patch_verified and revision_verified and feedback_verified)
-report = dict(packageChecksPassed=True, resultsHostRenderVerified=results_ui_verified, focusedRevisionUiVerified=focused_ui_verified, focusedRevisionVerified=focused_verified, briefingAndroidVerified=briefing_verified, package='org.openbw.androidtest', versionName='0.46', versionCode=47,
+report = dict(packageChecksPassed=True, resultsHostRenderVerified=results_ui_verified, focusedRevisionUiVerified=focused_ui_verified, focusedRevisionVerified=focused_verified, briefingAndroidVerified=briefing_verified, package='org.openscbw.android', versionName='0.46', versionCode=47,
               apkSha256=hashlib.sha256(APK.read_bytes()).hexdigest(), apkBytes=APK.stat().st_size,
               testApkSha256=test_apk_hash, certificateSha256=certificate, updateCertificateMatches=True, v2Signature=True,
               v3Signature=True, zipCRC=True, zipAligned16KiB=True, assetByteMatches=len(assets),

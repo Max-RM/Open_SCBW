@@ -16,7 +16,7 @@ stubs={
    public Builder(Object a){}public Builder setTitle(String s){return this;}public Builder setMessage(String s){return this;}
    public Builder setPositiveButton(String s,Click c){positive=c;return this;}public Builder setNegativeButton(String s,Click c){return this;}
    public Builder setOnCancelListener(Cancel c){return this;}public AlertDialog create(){AlertDialog d=new AlertDialog();d.positive=positive;return d;}}}''',
- 'org/openbw/androidtest/MainActivity.java': '''public class MainActivity {
+ 'org/openscbw/android/MainActivity.java': '''public class MainActivity {
   final java.util.Set<String> granted=new java.util.HashSet<String>();String[] requested=new String[0];int requests;
   public int checkSelfPermission(String p){return granted.contains(p)?0:-1;}
   public void requestNearbyPermissions(NativeNearby n,String[] p){requests++;requested=p;}}''',
@@ -61,15 +61,15 @@ stubfiles=[]
 for path,body in stubs.items():
  p=b/'src'/path;p.parent.mkdir(parents=True,exist_ok=True)
  p.write_text('package '+str(pathlib.PurePosixPath(path).parent).replace('/','.')+';\n'+body+'\n');stubfiles.append(p)
-src=r/'app/src/main/java/org/openbw/androidtest'
+src=r/'OpenSCBW_Android/app/src/main/java/org/openscbw/android'
 files=[src/'NativeNearby.java',src/'NearbyProtocol.java',r/'tests/NearbyPermissionsTest.java',r/'tests/NearbyTransportTest.java']
 subprocess.run(['java','-jar',str(r/'.tools/ecj.jar'),'-source','1.8','-target','1.8','-proc:none','-nowarn','-d',str(b/'classes'),*map(str,files+stubfiles)],check=True)
-result=subprocess.run(['java','-cp',str(b/'classes'),'org.openbw.androidtest.NearbyPermissionsTest'],capture_output=True,text=True,check=True)
+result=subprocess.run(['java','-cp',str(b/'classes'),'org.openscbw.android.NearbyPermissionsTest'],capture_output=True,text=True,check=True)
 print(result.stdout.strip())
-transport=subprocess.run(['java','-cp',str(b/'classes'),'org.openbw.androidtest.NearbyTransportTest'],capture_output=True,text=True,check=True)
+transport=subprocess.run(['java','-cp',str(b/'classes'),'org.openscbw.android.NearbyTransportTest'],capture_output=True,text=True,check=True)
 print(transport.stdout.strip())
 ns='{http://schemas.android.com/apk/res/android}'
-manifest=r/'app/src/main/AndroidManifest.xml'
+manifest=r/'OpenSCBW_Android/app/src/main/AndroidManifest.xml'
 declared={p.get(ns+'name'):p for p in ET.parse(manifest).getroot().findall('uses-permission')}
 for p in permissions:
  assert 'android.permission.'+p in declared,p

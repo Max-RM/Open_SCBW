@@ -33,16 +33,16 @@ def patch_order():
 
 
 def source_hashes():
-    paths = list((ROOT / "native").rglob("*.h"))
-    paths += list((ROOT / "native").rglob("*.cpp"))
-    paths += [ROOT / "patches" / name for name in patch_order()]
+    paths = list((ROOT / "OpenSCBW_Core/native").rglob("*.h"))
+    paths += list((ROOT / "OpenSCBW_Core/native").rglob("*.cpp"))
+    paths += [ROOT / "OpenSCBW_Core/patches" / name for name in patch_order()]
     paths += [ROOT / name for name in (
         "scripts/prepare_native.py", "scripts/prepare_presentation.py",
         "scripts/prepare_feedback.py", "scripts/build_native_engine.py",
-        "tests/run_native_build_campaign11.py", "UPSTREAM.json", "CAMPAIGN-BUILD.json",
-        "vendor/libsmacker/smacker.c", "vendor/libsmacker/smacker.h",
+        "tests/run_native_build_campaign11.py", "OpenSCBW_Core/UPSTREAM.json", "OpenSCBW_Core/CAMPAIGN-BUILD.json",
+        "OpenSCBW_Core/vendor/libsmacker/smacker.c", "OpenSCBW_Core/vendor/libsmacker/smacker.h",
     )]
-    upstream = json.loads((ROOT / "UPSTREAM.json").read_text())
+    upstream = json.loads((ROOT / "OpenSCBW_Core/UPSTREAM.json").read_text())
     archive = ROOT / upstream["source_archive"]["file"]
     if digest(archive) != upstream["source_archive"]["sha256"]:
         raise RuntimeError("Pinned engine archive checksum mismatch")
@@ -51,7 +51,7 @@ def source_hashes():
 
 
 def prepared_hashes():
-    stage = ROOT / "native-engine"
+    stage = ROOT / "OpenSCBW_Core/native-engine"
     if not (stage / "bwgame.h").is_file():
         raise RuntimeError("Native engine has not been prepared")
     return {str(path.relative_to(stage)): digest(path)
@@ -135,7 +135,7 @@ def main():
         if changes or prepared_changes:
             raise RuntimeError("Build inputs changed during compilation; rebuild after freezing sources")
         report["librarySha256"] = {
-            abi + "/" + name: digest(ROOT / "native-libs" / abi / name)
+            abi + "/" + name: digest(ROOT / "OpenSCBW_Android/native-libs" / abi / name)
             for abi in ABIS for name in ("libopenbw.so", "libsmacker.so")
         }
         report["nativeEngineRebuilt"] = True

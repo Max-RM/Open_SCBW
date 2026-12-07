@@ -13,7 +13,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('core_dir', type=Path, help='Directory containing STARDAT.MPQ, BROODAT.MPQ and patch_rt.mpq')
-p.add_argument('--map', type=Path, default=ROOT/'app/src/main/assets/native/weave.scx')
+p.add_argument('--map', type=Path, default=ROOT/'OpenSCBW_Android/app/src/main/assets/native/weave.scx')
 p.add_argument('--skip-build', action='store_true')
 p.add_argument('--timeout', type=int, default=360)
 a = p.parse_args()
@@ -26,19 +26,19 @@ out = ROOT/'build-native/replay82'
 out.mkdir(parents=True, exist_ok=True)
 report_path = ROOT/'validation/replay-v82.json'
 tracked = ['tests/native_replay82.cpp', 'tests/native_replay81.cpp', 'tests/run_replay82.py',
-           'tests/build_native_host.py', 'native/replay.h', 'native/runtime.cpp', 'native/audio.h',
-           'native/multiplayer.h', 'native/hero_mode.h', 'native/save_state.h',
-           'native/generated/wasm_main.cpp', 'native/generated/wasm_backend.cpp',
-           'app/src/main/java/org/openbw/androidtest/NativeBridge.java',
-           'scripts/prepare_native.py', 'patches/native-replay82.patch',
-           'patches/native-supply81.patch', 'patches/native-addon-sound81.patch']
+           'tests/build_native_host.py', 'OpenSCBW_Core/native/replay.h', 'OpenSCBW_Core/native/runtime.cpp', 'OpenSCBW_Core/native/audio.h',
+           'OpenSCBW_Core/native/multiplayer.h', 'OpenSCBW_Core/native/hero_mode.h', 'OpenSCBW_Core/native/save_state.h',
+           'OpenSCBW_Core/native/generated/wasm_main.cpp', 'OpenSCBW_Core/native/generated/wasm_backend.cpp',
+           'OpenSCBW_Android/app/src/main/java/org/openscbw/android/NativeBridge.java',
+           'scripts/prepare_native.py', 'OpenSCBW_Core/patches/native-replay82.patch',
+           'OpenSCBW_Core/patches/native-supply81.patch', 'OpenSCBW_Core/patches/native-addon-sound81.patch']
 engine = ['bwgame.h', 'actions.h', 'replay.h', 'replay_saver.h', 'ui/ui.h', 'web/sandbox.h', 'web/campaign_ai.h']
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 def sources():
     return {name:sha(ROOT/name) for name in tracked}
 def prepared():
-    return {name:sha(ROOT/'native-engine'/name) for name in engine}
+    return {name:sha(ROOT/'OpenSCBW_Core/native-engine'/name) for name in engine}
 def run(name, command):
     log = out/(name+'.log')
     print('Running '+name, flush=True)

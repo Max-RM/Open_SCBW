@@ -21,7 +21,7 @@ int main(int n,char**v){try{bwgame::data_loading::mpq_file<> a(v[1]);
 bwgame::a_vector<uint8_t>b;a(b,v[2]);std::ofstream f(v[3],std::ios::binary);
 f.write((char*)b.data(),b.size());}catch(const std::exception&e){std::cerr<<e.what();return 1;}}
 ''')
-subprocess.run(['g++', '-std=c++17', '-O0', '-I' + str(r / 'native-engine'),
+subprocess.run(['g++', '-std=c++17', '-O0', '-I' + str(r / 'OpenSCBW_Core/native-engine'),
                 str(out / 'extract.cpp'), '-o', str(extract)], check=True)
 
 def fixture(length, encrypted=True, padded=True, corrupt=False, tabled=True, plain=None, compressed=None):
@@ -92,13 +92,13 @@ cases += 1
 # lacks a complete, strictly bounded encoded stream and end marker.
 fixture(16, plain=b'\x08\x00\x06' + b'plain content')
 cases += 1
-files = [Path(__file__), r / 'patches/native-polish77.patch', r / 'scripts/prepare_native.py']
+files = [Path(__file__), r / 'OpenSCBW_Core/patches/native-polish77.patch', r / 'scripts/prepare_native.py']
 report = {'passed': True, 'version': '1.0.7', 'versionCode': 77,
           'syntheticCases': cases,
           'cases': ['encrypted padded tails', 'encrypted unpadded tails', 'plain raw sectors',
                     'word-aligned sectors', 'nonzero padding rejection', 'empty files and multi-sector boundaries',
                     'raw files with no compression/offset table'],
-          'preparedDataLoadingSha256': hashlib.sha256((r / 'native-engine/data_loading.h').read_bytes()).hexdigest(),
+          'preparedDataLoadingSha256': hashlib.sha256((r / 'OpenSCBW_Core/native-engine/data_loading.h').read_bytes()).hexdigest(),
           'sourceSha256': {str(p.relative_to(r)): hashlib.sha256(p.read_bytes()).hexdigest() for p in files}}
 (r / 'validation/archive-v77.json').write_text(json.dumps(report, indent=2) + '\n')
 print('PASS', cases, 'encrypted/raw sector padding checks')

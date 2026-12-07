@@ -3,7 +3,7 @@
 from pathlib import Path
 import ast,subprocess,json,hashlib,sys,re
 r=Path(__file__).resolve().parents[1];b=r/'build-native/hud59';assets=b/'assets';b.mkdir(exist_ok=True)
-src=r/'app/src/main/java/org/openbw/androidtest';data=Path(sys.argv[1])
+src=r/'OpenSCBW_Android/app/src/main/java/org/openscbw/android';data=Path(sys.argv[1])
 extract=r/'build-native/ui58/extract-interface'
 def get(name):
  p=assets/name;p.parent.mkdir(parents=True,exist_ok=True)
@@ -14,13 +14,13 @@ for race in 'ztp':
  for n in [f'game/{race}console.pcx',f'unit/cmdbtns/{race}cmdbtns.grp',f'rez/statbtn{race}.bin']:get(n)
 for n in ['unit/cmdbtns/cmdicons.grp','unit/cmdbtns/ticon.pcx','game/tfontgam.pcx','rez/stat_txt.tbl']:get(n)
 for size in ['8','10','16']:get('font/font'+size+'.fnt')
-old=ast.parse((r/'tests/run_results46.py').read_text());sources=next(ast.literal_eval(n.value)for n in old.body if isinstance(n,ast.Assign)and any(isinstance(t,ast.Name)and t.id=='sources'for t in n.targets));sources.pop('org/openbw/androidtest/Results46Harness.java')
+old=ast.parse((r/'tests/run_results46.py').read_text());sources=next(ast.literal_eval(n.value)for n in old.body if isinstance(n,ast.Assign)and any(isinstance(t,ast.Name)and t.id=='sources'for t in n.targets));sources.pop('org/openscbw/android/Results46Harness.java')
 sources['android/graphics/RectF.java']=sources['android/graphics/RectF.java'].replace('public float width()', 'public void set(float l,float t,float r,float b){left=l;top=t;right=r;bottom=b;}public float width()')
 sources['android/graphics/Paint.java']=sources['android/graphics/Paint.java'].replace('public int color=', 'public enum Style{FILL,STROKE}public Style style=Style.FILL;public void setStyle(Style s){style=s;}public void setStrokeWidth(float w){}public int color=')
 sources['android/graphics/Canvas.java']=sources['android/graphics/Canvas.java'].replace('public void translate(float','public void scale(float x,float y){g.scale(x,y);}public void translate(float')
-sources['org/openbw/androidtest/NativeBridge.java']=sources['org/openbw/androidtest/NativeBridge.java'].replace('static int value(', 'static int value(')
-if 'int value(' not in sources['org/openbw/androidtest/NativeBridge.java']:
- sources['org/openbw/androidtest/NativeBridge.java']=re.sub(r'(class NativeBridge\s*\{)',r'\1static int value(int a,int b){return 0;}',sources['org/openbw/androidtest/NativeBridge.java'])
+sources['org/openscbw/android/NativeBridge.java']=sources['org/openscbw/android/NativeBridge.java'].replace('static int value(', 'static int value(')
+if 'int value(' not in sources['org/openscbw/android/NativeBridge.java']:
+ sources['org/openscbw/android/NativeBridge.java']=re.sub(r'(class NativeBridge\s*\{)',r'\1static int value(int a,int b){return 0;}',sources['org/openscbw/android/NativeBridge.java'])
 text=(src/'NativeHud.java').read_text()
 def method(name):
  import re
@@ -31,7 +31,7 @@ def method(name):
   end+=1
  return text[start:end]
 methods='\n'.join(method(n)for n in ['drawCommands','drawUnitStatus','commandRect','map','number','image','frame','icon','string'])
-sources['org/openbw/androidtest/NativeHud.java']='''package org.openbw.androidtest;import android.graphics.*;import java.util.*;import org.json.*;
+sources['org/openscbw/android/NativeHud.java']='''package org.openscbw.android;import android.graphics.*;import java.util.*;import org.json.*;
 class NativeHud {
  int race,page;float commandScale=1;String previous="";RectF pressedCommand;
  NativeArt.Font small,tiny;NativeArt.Dialog commandLayout;NativeArt.PCX tint,console;int[]palette;
@@ -40,7 +40,7 @@ class NativeHud {
  static class Hit {RectF rect;String[]fields;String help;boolean more;}
  NativeHud(NativeArt art,int race,JSONObject maps){this.race=race;this.maps=maps;String letter=new String[]{"z","t","p"}[race];console=art.pcx("game/"+letter+"console.pcx",true,-1);palette=console.palette;NativeArt.PCX colors=art.pcx("game/tfontgam.pcx",false,-1);small=art.font("10",colors,palette,0);tiny=art.font("8",colors,palette,0);tint=art.pcx("unit/cmdbtns/ticon.pcx",false,-1);commandGrp=art.read("unit/cmdbtns/cmdicons.grp");framesGrp=art.read("unit/cmdbtns/"+letter+"cmdbtns.grp");commandLayout=new NativeArt.Dialog(art.read("rez/statbtn"+letter+".bin"));names=NativeArt.tbl(art.read("rez/stat_txt.tbl"));}
 '''+methods+'}\n'
-sources['org/openbw/androidtest/Hud59Harness.java']='''package org.openbw.androidtest;import android.graphics.*;import java.util.*;import java.nio.file.*;import javax.imageio.ImageIO;import org.json.*;
+sources['org/openscbw/android/Hud59Harness.java']='''package org.openscbw.android;import android.graphics.*;import java.util.*;import java.nio.file.*;import javax.imageio.ImageIO;import org.json.*;
 public class Hud59Harness {
  static int checks;static void check(boolean ok,String why){checks++;if(!ok)throw new AssertionError(why);}
  static String command(int type,int up,String name){return "x\\t"+name+"\\t1\\t"+type+"\\t0\\t0\\t\\t\\t\\t0\\t"+(type<0?0:type)+"\\t"+up+"\\t-1";}
@@ -76,6 +76,6 @@ public class Hud59Harness {
 for name,text in sources.items():p=b/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(text)
 real=[src/'NativeArt.java',src/'CommandSlots.java'];jar=r/'build-native/json-20240303.jar'
 p=subprocess.run(['java','-jar',str(r/'.tools/ecj.jar'),'-source','1.8','-target','1.8','-proc:none','-nowarn','-classpath',str(jar),'-d',str(b/'classes'),*[str(b/n)for n in sources],*map(str,real)],capture_output=True,text=True);print(p.stdout+p.stderr);p.check_returncode()
-p=subprocess.run(['java','-Djava.awt.headless=true','-cp',str(b/'classes')+':'+str(jar),'org.openbw.androidtest.Hud59Harness',str(assets),str(r/'app/src/main/assets/native/commands.json'),str(b)],capture_output=True,text=True);print(p.stdout+p.stderr);p.check_returncode()
-files=real+[src/'NativeHud.java',r/'app/src/main/assets/native/commands.json',Path(__file__)]
+p=subprocess.run(['java','-Djava.awt.headless=true','-cp',str(b/'classes')+':'+str(jar),'org.openscbw.android.Hud59Harness',str(assets),str(r/'OpenSCBW_Android/app/src/main/assets/native/commands.json'),str(b)],capture_output=True,text=True);print(p.stdout+p.stderr);p.check_returncode()
+files=real+[src/'NativeHud.java',r/'OpenSCBW_Android/app/src/main/assets/native/commands.json',Path(__file__)]
 (r/'validation/hud-v59.json').write_text(json.dumps({'passed':True,'physicalAndroid':False,'output':p.stdout,'sourceSha256':{str(f.relative_to(r)):hashlib.sha256(f.read_bytes()).hexdigest()for f in files}},indent=2)+'\n')

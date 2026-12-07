@@ -2,18 +2,18 @@
 """Check actual campaign score-name transport and the production score renderer."""
 from pathlib import Path
 import ast,hashlib,json,os,struct,subprocess,sys
-r=Path(__file__).resolve().parents[1];src=r/'app/src/main/java/org/openbw/androidtest';out=r/'build-native/score-names11';out.mkdir(exist_ok=True)
-core=r/'build-native/reign79/core';stage=r/'native-engine'
+r=Path(__file__).resolve().parents[1];src=r/'OpenSCBW_Android/app/src/main/java/org/openscbw/android';out=r/'build-native/score-names11';out.mkdir(exist_ok=True)
+core=r/'build-native/reign79/core';stage=r/'OpenSCBW_Core/native-engine'
 jdk=r/'.tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64/bin'
 if (jdk/'javac').is_file():os.environ['PATH']=str(jdk)+os.pathsep+os.environ['PATH']
-subprocess.run(['gcc','-O2','-c',str(r/'vendor/libsmacker/smacker.c'),'-o',str(out/'smacker.o')],check=True)
+subprocess.run(['gcc','-O2','-c',str(r/'OpenSCBW_Core/vendor/libsmacker/smacker.c'),'-o',str(out/'smacker.o')],check=True)
 cmd=['g++','-std=c++17','-O0','-g0','-ffunction-sections','-fdata-sections','-Wl,--gc-sections','-pthread','-DOPENBW_ENABLE_UI','-DOPENBW_NO_SDL_IMAGE','-DOPENBW_NO_SDL_MIXER']
 cmd+=['-I'+str(p)for p in(stage,stage/'ui',stage/'web')]
-cmd+=[str(r/'tests/native_score_names11.cpp'),str(r/'native/generated/wasm_backend.cpp'),str(out/'smacker.o'),'-o',str(out/'native-test')]
+cmd+=[str(r/'tests/native_score_names11.cpp'),str(r/'OpenSCBW_Core/native/generated/wasm_backend.cpp'),str(out/'smacker.o'),'-o',str(out/'native-test')]
 if "--skip-build" not in sys.argv:subprocess.run(cmd,check=True)
 results=[]
 inventory=[]
-for mission in json.loads((r/'app/src/main/assets/native/missions.json').read_text()):
+for mission in json.loads((r/'OpenSCBW_Android/app/src/main/assets/native/missions.json').read_text()):
  archive=r.parent/'reign-data'/('BroodWar.mpq' if mission['game']=='broodwar' else 'StarCraft.mpq');chk=out/(mission['id']+'.chk')
  subprocess.run([str(r/'build-native/reign79/extract'),str(archive),mission['prefix']+'staredit/scenario.chk',str(chk)],check=True,stdout=subprocess.DEVNULL)
  data=chk.read_bytes();chunks={};pos=0
@@ -35,9 +35,9 @@ context={'__file__':str(r/'tests/run_replay_thumbnail_ui.py'),'__name__':'fixtur
 for node in ast.parse((r/'tests/run_replay_thumbnail_ui.py').read_text()).body:
  if isinstance(node,ast.Assign)and any(isinstance(t,ast.Name)and t.id=='harness'for t in node.targets):break
  exec(compile(ast.Module(body=[node],type_ignores=[]),'<score shims>','exec'),context)
-sources=context['sources'];sources.pop('org/openbw/androidtest/MapScroll79Test.java',None)
-sources['org/openbw/androidtest/NativeHud.java']='package org.openbw.androidtest;class NativeHud{static int number(String[] f,int i,int d){try{return Integer.parseInt(f[i]);}catch(Exception e){return d;}}}'
-sources['org/openbw/androidtest/ScoreNames11Test.java']=r'''package org.openbw.androidtest;
+sources=context['sources'];sources.pop('org/openscbw/android/MapScroll79Test.java',None)
+sources['org/openscbw/android/NativeHud.java']='package org.openscbw.android;class NativeHud{static int number(String[] f,int i,int d){try{return Integer.parseInt(f[i]);}catch(Exception e){return d;}}}'
+sources['org/openscbw/android/ScoreNames11Test.java']=r'''package org.openscbw.android;
 import java.nio.file.*;import android.graphics.*;import javax.imageio.ImageIO;
 public class ScoreNames11Test {
  static int checks;static void check(boolean ok,String why){checks++;if(!ok)throw new AssertionError(why);}
@@ -57,6 +57,6 @@ public class ScoreNames11Test {
 for name,text in sources.items():p=out/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(text)
 real=[src/n for n in ['NativeArt.java','NativeGlue.java','NativeResults.java','CommandHint.java','MenuLabels.java','ClassicFontCipher.java','GameLanguage.java','PortText.java']]
 subprocess.run(['javac','-d',str(out/'classes'),*[str(out/n)for n in sources],*map(str,real)],check=True)
-run=subprocess.run(['java','-Djava.awt.headless=true','-cp',str(out/'classes'),'org.openbw.androidtest.ScoreNames11Test',str(context['assets']),str(out),str(r/'app/src/main/assets/native/ui-languages.tsv')],capture_output=True,text=True);print(run.stdout+run.stderr,end='');run.check_returncode();results.append(run.stdout.strip())
-files=['patches/native-score-names11.patch','app/src/main/java/org/openbw/androidtest/NativeResults.java','app/src/main/java/org/openbw/androidtest/NativeSurface.java','tests/native_score_names11.cpp','tests/run_score_names11.py']
+run=subprocess.run(['java','-Djava.awt.headless=true','-cp',str(out/'classes'),'org.openscbw.android.ScoreNames11Test',str(context['assets']),str(out),str(r/'OpenSCBW_Android/app/src/main/assets/native/ui-languages.tsv')],capture_output=True,text=True);print(run.stdout+run.stderr,end='');run.check_returncode();results.append(run.stdout.strip())
+files=['OpenSCBW_Core/patches/native-score-names11.patch','OpenSCBW_Android/app/src/main/java/org/openscbw/android/NativeResults.java','OpenSCBW_Android/app/src/main/java/org/openscbw/android/NativeSurface.java','tests/native_score_names11.cpp','tests/run_score_names11.py']
 (r/'validation/score-names11.json').write_text(json.dumps({'passed':True,'physicalAndroid':False,'results':results,'campaignMapInventory':inventory,'sourceSha256':{f:hashlib.sha256((r/f).read_bytes()).hexdigest()for f in files}},indent=2)+'\n')

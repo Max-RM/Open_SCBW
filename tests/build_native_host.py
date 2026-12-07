@@ -17,9 +17,9 @@ sanitizer = ['-fsanitize=address', '-fno-omit-frame-pointer'] if '--asan' in sys
 suffix = '-asan' if sanitizer else ''
 extension = '.exe' if os.name == 'nt' else ''
 smacker = out / ('smacker' + suffix + '.o')
-subprocess.run(['gcc', '-O2'] + sanitizer + ['-c', str(root / 'vendor/libsmacker/smacker.c'),
+subprocess.run(['gcc', '-O2'] + sanitizer + ['-c', str(root / 'OpenSCBW_Core/vendor/libsmacker/smacker.c'),
                 '-o', str(smacker)], check=True)
-stage = root / 'native-engine'
+stage = root / 'OpenSCBW_Core/native-engine'
 command = [os.environ.get('CXX','g++'), '-std=c++17', ('-O0' if '--fast' in sys.argv else '-O1' if name in ('queen86', 'community85','community_ai85','community_macro85','gameplay','feedback','missions','saves','campaigns','revision40', 'revision41', 'revision42', 'revision43', 'revision44', 'revision45', 'revision46', 'revision54', 'revision55', 'revision56', 'revision57', 'revision58', 'revision59', 'revision77', 'revision78', 'campaign79', 'abilities79', 'controls80', 'production80', 'campaign_ai81', 'replay81', 'replay82', 'supply81', 'addon_sound81', 'resource_hud11', 'upgrades', 'placement', 'multiplayer') else '-O2'), '-g1', '-rdynamic', '-pthread', '-DOPENBW_ENABLE_UI',
            '-DOPENBW_NO_SDL_IMAGE', '-DOPENBW_NO_SDL_MIXER']
 if os.name == 'nt':
@@ -28,7 +28,7 @@ if os.name == 'nt':
 command += sanitizer
 command += ['-I' + str(p) for p in (stage, stage / 'ui', stage / 'web')]
 command += [str(root / ('tests/native_' + name + '.cpp')),
-            str(root / 'native/generated/wasm_backend.cpp'), str(smacker),
+            str(root / 'OpenSCBW_Core/native/generated/wasm_backend.cpp'), str(smacker),
             '-o', str(out / ('native-' + name + suffix + extension))]
 subprocess.run(command, check=True)
 binary=out / ('native-' + name + suffix + extension)

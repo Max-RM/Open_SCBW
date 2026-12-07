@@ -1,4 +1,4 @@
-package org.openbw.androidtest;
+package org.openscbw.android;
 
 import android.content.*;
 import android.graphics.*;
@@ -26,7 +26,7 @@ public final class NativeHoverInstrumentation extends NativeInstrumentation {
     Bundle result=new Bundle();
     try {
       output=new File(getTargetContext().getExternalFilesDir(null),"native-hover");output.mkdirs();
-      recordPackageHashes();report.put("version",getTargetContext().getPackageManager().getPackageInfo("org.openbw.androidtest",0).versionName);report.put("android",Build.VERSION.RELEASE);
+      recordPackageHashes();report.put("version",getTargetContext().getPackageManager().getPackageInfo("org.openscbw.android",0).versionName);report.put("android",Build.VERSION.RELEASE);
       report.put("abi",Build.SUPPORTED_ABIS[0]);report.put("originalGameAssets",false);
       List<NativeHud.Hit> hits=new ArrayList<>();
       NativeHud.Hit a=hit("Hydralisk",500,75,25,2), b=hit("Drone",545,50,0,2);hits.add(a);hits.add(b);

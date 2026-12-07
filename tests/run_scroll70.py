@@ -6,7 +6,7 @@ import ast, hashlib, json, re, subprocess, sys
 r = Path(__file__).resolve().parents[1]
 b = r / 'build-native/scroll70'
 assets = b / 'assets'
-src = r / 'app/src/main/java/org/openbw/androidtest'
+src = r / 'OpenSCBW_Android/app/src/main/java/org/openscbw/android'
 data = Path(sys.argv[1])
 b.mkdir(parents=True, exist_ok=True)
 extract = r / 'build-native/ui58/extract-interface'
@@ -28,7 +28,7 @@ for name in ['game/tfontgam.pcx', 'font/font10.fnt', 'font/font16.fnt']:
 old = ast.parse((r/'tests/run_results46.py').read_text())
 sources = next(ast.literal_eval(n.value) for n in old.body if isinstance(n, ast.Assign)
                and any(isinstance(t, ast.Name) and t.id == 'sources' for t in n.targets))
-sources.pop('org/openbw/androidtest/Results46Harness.java')
+sources.pop('org/openscbw/android/Results46Harness.java')
 sources['android/graphics/Paint.java'] = sources['android/graphics/Paint.java'].replace('public int color=',
     'public enum Style{FILL,STROKE}public Style style=Style.FILL;public float stroke=1;'
     'public void setStyle(Style s){style=s;}public void setStrokeWidth(float w){stroke=w;}public int color=')
@@ -48,7 +48,7 @@ public class MotionEvent {public static final int ACTION_DOWN=0,ACTION_UP=1,ACTI
  int action;public int pointers=1;float x,y;long time;public MotionEvent(int a,float x,float y,long t){action=a;this.x=x;this.y=y;time=t;}
  public int getActionMasked(){return action;}public float getX(){return x;}public float getY(){return y;}
  public float getX(int i){return x;}public float getY(int i){return y;}public long getEventTime(){return time;}public int getPointerCount(){return pointers;}}'''
-sources['org/openbw/androidtest/NativeBridge.java'] = sources['org/openbw/androidtest/NativeBridge.java'].replace(
+sources['org/openscbw/android/NativeBridge.java'] = sources['org/openscbw/android/NativeBridge.java'].replace(
     'static Path root;', 'static Path root;static java.util.List<int[]>calls=new java.util.ArrayList<>();'
     'static void command(int a,int b,int c,int d,int e){calls.add(new int[]{a,b,c,d,e});}'
     'static int value(int a,int b){return 2;}static void frame(Bitmap b,int steps,double clock){}')
@@ -65,7 +65,7 @@ def method(file, name):
         end += 1
     return text[match.start():end]
 
-sources['org/openbw/androidtest/NativeHud.java'] = '''package org.openbw.androidtest;
+sources['org/openscbw/android/NativeHud.java'] = '''package org.openscbw.android;
 import android.graphics.*;import java.util.*;
 class NativeHud {
  static final int WORLD_BOTTOM=376;int page,race;
@@ -81,14 +81,14 @@ class NativeHud {
   small=art.font("10",colors,palette,0);large=art.font("16",colors,palette,0);
   dialogGrp=art.read("dlgs/"+new String[]{"zerg","terran","protoss"}[race]+".grp");}
 ''' + method('NativeHud.java', 'panel') + '}\n'
-sources['org/openbw/androidtest/NativeGlue.java'] = '''package org.openbw.androidtest;
+sources['org/openscbw/android/NativeGlue.java'] = '''package org.openscbw.android;
 import android.graphics.*;class NativeGlue {int hot;NativeArt.Dialog layout;Bitmap panel(int w,int h,boolean b){throw new AssertionError();}}'''
 
 methods = '\n'.join(method('NativeSurface.java', name) for name in [
     'drawPlacementButtons', 'placementButtonAt', 'blockPlacementTouch', 'touch', 'cancelGesture',
     'placeBuilding', 'aim', 'cameraBottom', 'panCamera', 'advanceCamera', 'drawControls', 'controlOption', 'changeControls',
     'button', 'add', 'option', 'toggle', 'panel'])
-sources['org/openbw/androidtest/Placement70Harness.java'] = '''package org.openbw.androidtest;
+sources['org/openscbw/android/Placement70Harness.java'] = '''package org.openscbw.android;
 import android.graphics.*;import android.content.*;import android.view.*;import java.util.*;import java.nio.file.*;import javax.imageio.ImageIO;
 public class Placement70Harness {
  static int checks,positions;static void check(boolean ok,String why){checks++;if(!ok)throw new AssertionError(why);}
@@ -319,10 +319,10 @@ p = subprocess.run(['java', '-jar', str(r/'.tools/ecj.jar'), '-source', '1.8', '
                     *[str(b/n) for n in sources], *map(str, real)], capture_output=True, text=True)
 print(p.stdout+p.stderr)
 p.check_returncode()
-timing = subprocess.run(['java', '-cp', str(b/'classes'), 'org.openbw.androidtest.CameraPanTest'], capture_output=True, text=True)
+timing = subprocess.run(['java', '-cp', str(b/'classes'), 'org.openscbw.android.CameraPanTest'], capture_output=True, text=True)
 print(timing.stdout+timing.stderr);timing.check_returncode()
 p = subprocess.run(['java', '-Djava.awt.headless=true', '-cp', str(b/'classes')+':'+str(jar),
-                    'org.openbw.androidtest.Placement70Harness', str(assets), str(b)], capture_output=True, text=True)
+                    'org.openscbw.android.Placement70Harness', str(assets), str(b)], capture_output=True, text=True)
 print(p.stdout+p.stderr)
 p.check_returncode()
 files = real+[src/'NativeSurface.java', src/'NativeHud.java', Path(__file__)]

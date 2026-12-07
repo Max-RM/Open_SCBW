@@ -6,7 +6,7 @@ archives remain local; only aggregate evidence and source hashes are recorded.
 """
 from pathlib import Path
 import ast,hashlib,json,os,re,shutil,struct,subprocess
-r=Path(__file__).resolve().parents[1];src=r/'app/src/main/java/org/openbw/androidtest'
+r=Path(__file__).resolve().parents[1];src=r/'OpenSCBW_Android/app/src/main/java/org/openscbw/android'
 b=r/'build-native/score-layout11';b.mkdir(parents=True,exist_ok=True)
 jdk=r/'.tools/jdk17/usr/lib/jvm/java-17-openjdk-amd64/bin'
 if (jdk/'javac').is_file():os.environ['PATH']=str(jdk)+os.pathsep+os.environ['PATH']
@@ -24,7 +24,7 @@ for key in ['tv','zv','pv','td','zd','pd']:
  for name in ['backgnd.pcx','tfont.pcx','teffect.pcx']:get('glue/pal'+key+'/'+name)
 # Extract and decode every original FORC/STR mapping independently of Java/native UI.
 names=set();inventory=[]
-for mission in json.loads((r/'app/src/main/assets/native/missions.json').read_text()):
+for mission in json.loads((r/'OpenSCBW_Android/app/src/main/assets/native/missions.json').read_text()):
  archive=r.parent/'reign-data'/('BroodWar.mpq'if mission['game']=='broodwar'else'StarCraft.mpq');chk=b/(mission['id']+'.chk')
  subprocess.run([str(extract),str(archive),mission['prefix']+'staredit/scenario.chk',str(chk)],check=True,stdout=subprocess.DEVNULL)
  data=chk.read_bytes();chunks={};pos=0
@@ -41,7 +41,7 @@ for mission in json.loads((r/'app/src/main/assets/native/missions.json').read_te
 stats=r/'build-native/score-slots11'
 assert (r/'validation/score-slots11.json').is_file(), 'Run tests/run_score_slots11.py first'
 fixture_rows=[];fixture_hashes={}
-for mission in json.loads((r/'app/src/main/assets/native/missions.json').read_text()):
+for mission in json.loads((r/'OpenSCBW_Android/app/src/main/assets/native/missions.json').read_text()):
  file=stats/(mission['id']+'.stats');raw=file.read_bytes();fixture_hashes[mission['id']]=hashlib.sha256(raw).hexdigest()
  fixture_rows.append(mission['id']+'\t'+str(mission['race']))
 (b/'fixtures.txt').write_text('\n'.join(fixture_rows)+'\n')
@@ -52,9 +52,9 @@ for node in tree.body:
  if active:
   if isinstance(node,ast.Assign)and any(isinstance(t,ast.Name)and t.id=='harness'for t in node.targets):break
   exec(compile(ast.Module(body=[node],type_ignores=[]),'<score layout Canvas shim>','exec'),context)
-sources.pop('org/openbw/androidtest/MapScroll79Test.java',None)
-sources['org/openbw/androidtest/NativeHud.java']='package org.openbw.androidtest;class NativeHud{static int number(String[] f,int i,int d){try{return Integer.parseInt(f[i]);}catch(Exception e){return d;}}}'
-sources['org/openbw/androidtest/ScoreLayout11Test.java']=r'''package org.openbw.androidtest;
+sources.pop('org/openscbw/android/MapScroll79Test.java',None)
+sources['org/openscbw/android/NativeHud.java']='package org.openscbw.android;class NativeHud{static int number(String[] f,int i,int d){try{return Integer.parseInt(f[i]);}catch(Exception e){return d;}}}'
+sources['org/openscbw/android/ScoreLayout11Test.java']=r'''package org.openscbw.android;
 import java.nio.file.*;import java.util.*;import android.graphics.*;import javax.imageio.ImageIO;
 public class ScoreLayout11Test {
  static long checks;static int nameCases,screenCases;static int[]fontUses=new int[4];
@@ -142,7 +142,7 @@ for name,text in sources.items():
  p=b/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(text)
 real=[src/n for n in ['NativeArt.java','NativeGlue.java','NativeResults.java','CommandHint.java','MenuLabels.java','ClassicFontCipher.java','GameLanguage.java','PortText.java']]
 subprocess.run(['javac','-d',str(b/'classes'),*[str(b/n)for n in sources],*map(str,real)],check=True)
-result=subprocess.run(['java','-Xmx768m','-Djava.awt.headless=true','-cp',str(b/'classes'),'org.openbw.androidtest.ScoreLayout11Test',str(assets),str(b),str(r/'app/src/main/assets/native/ui-languages.tsv'),str(stats)],capture_output=True,text=True)
+result=subprocess.run(['java','-Xmx768m','-Djava.awt.headless=true','-cp',str(b/'classes'),'org.openscbw.android.ScoreLayout11Test',str(assets),str(b),str(r/'OpenSCBW_Android/app/src/main/assets/native/ui-languages.tsv'),str(stats)],capture_output=True,text=True)
 print(result.stdout+result.stderr,end='');result.check_returncode()
-files=[src/'NativeResults.java',src/'NativeArt.java',src/'GameLanguage.java',src/'PortText.java',r/'app/src/main/assets/native/ui-languages.tsv',Path(__file__)]
+files=[src/'NativeResults.java',src/'NativeArt.java',src/'GameLanguage.java',src/'PortText.java',r/'OpenSCBW_Android/app/src/main/assets/native/ui-languages.tsv',Path(__file__)]
 (r/'validation/score-layout11.json').write_text(json.dumps({'passed':True,'physicalAndroid':False,'canvas':'AWT shim using production score renderer and imported original artwork/fonts','result':result.stdout.strip(),'campaignMapInventory':inventory,'nativeStatsFixtureSha256':fixture_hashes,'nativeStatsProofSha256':hashlib.sha256((r/'validation/score-slots11.json').read_bytes()).hexdigest(),'sourceSha256':{str(f.relative_to(r)):hashlib.sha256(f.read_bytes()).hexdigest()for f in files}},indent=2)+'\n')

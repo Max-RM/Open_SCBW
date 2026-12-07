@@ -7,7 +7,7 @@ hardware is simulated; pixel checks run on the production NativeGlue renderer.
 from pathlib import Path
 import ast, hashlib, json, re, subprocess
 r=Path(__file__).resolve().parents[1]
-src=r/'app/src/main/java/org/openbw/androidtest'
+src=r/'OpenSCBW_Android/app/src/main/java/org/openscbw/android'
 b=r/'build-native/scroll82';b.mkdir(parents=True,exist_ok=True)
 assets=r/'build-native/gamepad81/assets'
 # Load only the existing production-method/input shim declarations, without
@@ -18,7 +18,7 @@ for node in old.body:
  if loading_shim:
   if isinstance(node,ast.For) and isinstance(node.target,ast.Tuple):break
   exec(compile(ast.Module(body=[node],type_ignores=[]),'<map input shim>','exec'))
-harness=sources.pop('org/openbw/androidtest/MapScroll79Test.java').replace('MapScroll79Test','Scroll82Test')
+harness=sources.pop('org/openscbw/android/MapScroll79Test.java').replace('MapScroll79Test','Scroll82Test')
 start=harness.index(' for(float v:new float[]{0,.5f,1}){h.setup(2001);')
 end=harness.index(' System.out.println(',start)
 harness=harness[:start]+'''
@@ -45,12 +45,12 @@ harness=harness[:start]+'''
  ImageIO.write(detail.image,"png",out.resolve("pixel-scrollbar-detail.png").toFile());
 ''' + harness[end:]
 harness=harness.replace('original bright arrows/circular thumb','red outlined pixel arrows/rail and hollow circle (15 geometry captures)')
-sources['org/openbw/androidtest/Scroll82Test.java']=harness
+sources['org/openscbw/android/Scroll82Test.java']=harness
 for name,value in sources.items():
  target=b/name;target.parent.mkdir(parents=True,exist_ok=True);target.write_text(value)
 real=[src/n for n in ['NativeArt.java','NativeGlue.java','NativeResults.java','CommandHint.java','MenuLabels.java','ClassicFontCipher.java','GameLanguage.java','PortText.java']]
 subprocess.run(['javac','-d',str(b/'classes'),*[str(b/n) for n in sources],*map(str,real)],check=True)
-result=subprocess.run(['java','-Djava.awt.headless=true','-cp',str(b/'classes'),'org.openbw.androidtest.Scroll82Test',str(assets),str(b)],capture_output=True,text=True)
+result=subprocess.run(['java','-Djava.awt.headless=true','-cp',str(b/'classes'),'org.openscbw.android.Scroll82Test',str(assets),str(b)],capture_output=True,text=True)
 print(result.stdout+result.stderr,end='');result.check_returncode()
 files=[src/'NativeGlue.java',src/'NativeSurface.java',Path(__file__)]
 report={'passed':True,'physicalAndroid':False,'canvas':'AWT shim; production NativeGlue and extracted NativeSurface map input methods','result':result.stdout.strip(),'screenshots':[str(f.relative_to(r)) for f in sorted(b.glob('*.png'))],'sourceSha256':{str(f.relative_to(r)):hashlib.sha256(f.read_bytes()).hexdigest() for f in files}}

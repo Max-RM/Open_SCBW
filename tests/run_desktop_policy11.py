@@ -22,7 +22,7 @@ def run(args):
         raise RuntimeError(result.stdout + result.stderr)
     return result.stdout
 
-sources = ['app/src/main/java/org/openbw/androidtest/DesktopControls.java',
+sources = ['OpenSCBW_Android/app/src/main/java/org/openscbw/android/DesktopControls.java',
            'tests/DesktopControls11Test.java', 'tests/run_desktop_policy11.py']
 before = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in sources}
 assert sdk.exists(), 'Android SDK 35 android.jar is required for the API compile and constant extraction.'
@@ -59,7 +59,7 @@ with tempfile.TemporaryDirectory(prefix='stardroid-desktop-policy-') as temp:
     host = work / 'host'; host.mkdir()
     run([tool('javac'), '-Xlint:all', '-d', str(host), *map(str, stubs.glob('*.java')),
          str(root / sources[0]), str(root / sources[1])])
-    output = run([tool('java'), '-ea', '-cp', str(host), 'org.openbw.androidtest.DesktopControls11Test'])
+    output = run([tool('java'), '-ea', '-cp', str(host), 'org.openscbw.android.DesktopControls11Test'])
 
 after = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in sources}
 assert before == after, 'Input policy sources changed during validation; rerun.'

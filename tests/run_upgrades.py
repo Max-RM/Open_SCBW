@@ -28,16 +28,16 @@ with ThreadPoolExecutor(max_workers=3) as pool:
 
 # A fresh reconstruction without this UI patch establishes unchanged simulation inputs.
 before = json.loads((r/'tests/fixtures/upgrades1-engine-baseline.json').read_text())
-after = {str(p.relative_to(r/'native-engine')):hashlib.sha256(p.read_bytes()).hexdigest()
-         for p in (r/'native-engine').rglob('*') if p.is_file()}
+after = {str(p.relative_to(r/'OpenSCBW_Core/native-engine')):hashlib.sha256(p.read_bytes()).hexdigest()
+         for p in (r/'OpenSCBW_Core/native-engine').rglob('*') if p.is_file()}
 changed = [p for p in sorted(set(before)|set(after)) if before.get(p) != after.get(p)]
 assert changed == ['web/sandbox.h'], changed
 files = ['tests/native_upgrades.cpp','tests/native_revision58.cpp','tests/native_revision57.cpp',
          'tests/native_revision56.cpp','tests/native_revision55.cpp','tests/run_upgrades.py',
          'tests/build_native_host.py','tests/create_room_map55.py','tests/fixtures/upgrades1-engine-baseline.json','scripts/prepare_native.py',
-         'patches/native-upgrades1.patch','native/runtime.cpp','native/hero_mode.h',
-         'native/audio.h','native/save_state.h','native/multiplayer.h']
-files += [str(p.relative_to(r)) for p in sorted((r/'patches').glob('*.patch')) if str(p.relative_to(r)) not in files]
+         'OpenSCBW_Core/patches/native-upgrades1.patch','OpenSCBW_Core/native/runtime.cpp','OpenSCBW_Core/native/hero_mode.h',
+         'OpenSCBW_Core/native/audio.h','OpenSCBW_Core/native/save_state.h','OpenSCBW_Core/native/multiplayer.h']
+files += [str(p.relative_to(r)) for p in sorted((r/'OpenSCBW_Core/patches').glob('*.patch')) if str(p.relative_to(r)) not in files]
 report = {'passed':all(x['passed'] for x in results),'physicalDevices':False,
           'cases':results,'changedPreparedEngineFiles':changed,
           'simulationInputsUnchanged':True,

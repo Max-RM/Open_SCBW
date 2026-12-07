@@ -5,7 +5,7 @@ from pathlib import Path
 r=Path(__file__).resolve().parents[1]
 p=argparse.ArgumentParser();p.add_argument('--data-dir',type=Path);p.add_argument('--reuse-real',action='store_true',help='Reuse local bundles, still rebuild/check current compact cache and compare native decoding');a=p.parse_args()
 b=r/'build-native/storage80';b.mkdir(parents=True,exist_ok=True)
-src=r/'app/src/main/java/org/openbw/androidtest';jar=r/'build-native/json-20240303.jar';outputs=[]
+src=r/'OpenSCBW_Android/app/src/main/java/org/openscbw/android';jar=r/'build-native/json-20240303.jar';outputs=[]
 def run(args):
  q=subprocess.run(list(map(str,args)),capture_output=True,text=True);print(q.stdout+q.stderr,end='');q.check_returncode();outputs.append(q.stdout.strip())
 crypt=[0]*1280;seed=0x100001
@@ -77,8 +77,8 @@ public class AtomicFile {
 }''')
 production=['NativeData','NativeSaves','NativeMapArchive','NativeCache','NearbyProtocol','CampaignCatalog']
 run(['javac','-cp',jar,'-d',b/'classes',*[src/(name+'.java') for name in production],stub,r/'tests/CacheSaves80Test.java'])
-run(['java','-Xmx128m','-cp',str(b/'classes')+':'+str(jar),'org.openbw.androidtest.CacheSaves80Test',b])
-run(['g++','-std=c++17','-O2','-I'+str(r/'native-engine'),r/'tests/native_cache80.cpp','-o',b/'native-cache80'])
+run(['java','-Xmx128m','-cp',str(b/'classes')+':'+str(jar),'org.openscbw.android.CacheSaves80Test',b])
+run(['g++','-std=c++17','-O2','-I'+str(r/'OpenSCBW_Core/native-engine'),r/'tests/native_cache80.cpp','-o',b/'native-cache80'])
 run([b/'native-cache80',b/'original.mpq',b/'cache/fixture.mpq',b/'paths.txt'])
 # Independently check a whole-file encrypted block crossing the 64 KiB stream buffer.
 compact=(b/'cache/fixture.mpq').read_bytes();head=struct.unpack_from('<IIIHHIIII',compact)
@@ -89,7 +89,7 @@ assert cipher(compact[offset:offset+packed],key,False)==(b/'single-expected.bin'
 print('PASS single-unit FIX_KEY stream rekey across 64 KiB, including 3-byte cipher tail')
 real=[]
 if a.data_dir:
- harness=b/'RealCache80.java';harness.write_text('''package org.openbw.androidtest;
+ harness=b/'RealCache80.java';harness.write_text('''package org.openscbw.android;
 import java.io.*;import java.util.*;import java.util.zip.*;import org.json.*;
 public class RealCache80 {public static void main(String[] a)throws Exception {
  File data=new File(a[0]),out=new File(a[1]);out.mkdirs();boolean reuse=a.length>2&&a[2].equals("reuse");
@@ -120,7 +120,7 @@ public class RealCache80 {public static void main(String[] a)throws Exception {
 }}''')
  names=['MissionBundle','MusicData','StoryData','InterfaceData','ProjectFiles','CinematicCatalog']
  run(['javac','-cp',str(b/'classes')+':'+str(jar),'-d',b/'classes',*[src/(n+'.java') for n in names],harness])
- run(['java','-Xmx128m','-cp',str(b/'classes')+':'+str(jar),'org.openbw.androidtest.RealCache80',a.data_dir,b/'real','reuse' if a.reuse_real else 'fresh',r/'app/src/main/assets/missions'])
+ run(['java','-Xmx128m','-cp',str(b/'classes')+':'+str(jar),'org.openscbw.android.RealCache80',a.data_dir,b/'real','reuse' if a.reuse_real else 'fresh',r/'OpenSCBW_Android/app/src/main/assets/missions'])
  for paths in sorted((b/'real').glob('*.paths')):
   stem=paths.stem;game=stem.split('-')[0]
   run([b/'native-cache80',a.data_dir/(game+'.mpq'),paths.with_suffix('.mpq'),paths])

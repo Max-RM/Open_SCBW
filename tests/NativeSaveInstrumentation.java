@@ -1,4 +1,4 @@
-package org.openbw.androidtest;
+package org.openscbw.android;
 import android.content.*;
 import android.graphics.*;
 import android.os.*;
@@ -17,7 +17,7 @@ public final class NativeSaveInstrumentation extends NativeInstrumentation {
     Bundle result=new Bundle();
     try {
       output=new File(getTargetContext().getExternalFilesDir(null),"native-saves");output.mkdirs();
-      recordPackageHashes();report.put("version",getTargetContext().getPackageManager().getPackageInfo("org.openbw.androidtest",0).versionName);report.put("android",Build.VERSION.RELEASE);report.put("originalGameAssets",false);
+      recordPackageHashes();report.put("version",getTargetContext().getPackageManager().getPackageInfo("org.openscbw.android",0).versionName);report.put("android",Build.VERSION.RELEASE);report.put("originalGameAssets",false);
       File root=new File(getTargetContext().getCacheDir(),"save-validation");root.mkdirs();
       File map=new File(root,"mission.mpq");byte[] mapBytes=new byte[8192];new Random(47).nextBytes(mapBytes);
       try(FileOutputStream out=new FileOutputStream(map)){out.write(mapBytes);}
@@ -48,7 +48,7 @@ public final class NativeSaveInstrumentation extends NativeInstrumentation {
       // Actual import -> sparse MPQ -> save -> load -> native decrypt/decompress.
       String exported=runArgs.getString("missionExport");
       if(exported!=null) {
-        JSONArray missions=new JSONArray(new String(NativeData.read(getTargetContext().getAssets().open("native/missions.json"),131072),"UTF-8"));
+        JSONArray missions=new JSONArray(new String(NativeData.read(getTargetContext().getAssets().open(\"OpenSCBW_Core/native/missions.json"),131072),"UTF-8"));
         JSONArray checked=new JSONArray();
         try(ZipFile outer=new ZipFile(exported)) {
           Enumeration<? extends ZipEntry> all=outer.entries();

@@ -3,7 +3,7 @@
 import concurrent.futures, hashlib, json, pathlib, subprocess, sys, time
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 data=pathlib.Path(sys.argv[1]).resolve();out=ROOT/'build-native/multiplayer47';out.mkdir(parents=True,exist_ok=True)
-exe=ROOT/'build-native/host/native-multiplayer';original=ROOT/'app/src/main/assets/native/weave.scx'
+exe=ROOT/'build-native/host/native-multiplayer';original=ROOT/'OpenSCBW_Android/app/src/main/assets/native/weave.scx'
 transferred=ROOT/'build-native/map47/nearby-map.mpq'
 def peer(case,slot):
     a,b,bw=case;name=f'{a}-{b}-{bw}-{slot}';trace=out/(name+'.trace');log=out/(name+'.log')
@@ -25,5 +25,5 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
         item={'races':list(case[:2]),'expansion':bool(case[2]),'frames':7200,'checkpoints':1801,'sameState':True,'traceSha256':hashlib.sha256(left).hexdigest(),'transferredMapOnGuest':True}
         report['cases'].append(item);print('PASS',item,flush=True)
 report['passed']=True
-report['sourceSha256']={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in [ROOT/'native/runtime.cpp',ROOT/'native/multiplayer.h',ROOT/'tests/native_multiplayer.cpp']}
+report['sourceSha256']={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in [ROOT/'OpenSCBW_Core/native/runtime.cpp',ROOT/'OpenSCBW_Core/native/multiplayer.h',ROOT/'tests/native_multiplayer.cpp']}
 (ROOT/'validation/native-multiplayer-v47.json').write_text(json.dumps(report,indent=2)+'\n')

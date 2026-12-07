@@ -37,13 +37,13 @@ badging = run(BT / 'aapt', 'dump', 'badging', APK)
 old_badging = run(BT / 'aapt', 'dump', 'badging', PREVIOUS)
 assert "versionCode='70' versionName='1.0'" in badging
 assert "versionCode='69' versionName='1.0'" in old_badging
-assert "name='org.openbw.androidtest'" in badging and "application-label:'StarDroid'" in badging
+assert "name='org.openscbw.android'" in badging and "application-label:'StarDroid'" in badging
 assert "sdkVersion:'26'" in badging
 assert re.findall(r"uses-permission[^\n]+", badging) == re.findall(r"uses-permission[^\n]+", old_badging)
 # Decoder source hash from build 67, before rebuilding in the renamed project.
-decoder = 'vendor/libsmacker/smacker.c'
+decoder = 'OpenSCBW_Core/vendor/libsmacker/smacker.c'
 assert hashlib.sha256((ROOT / decoder).read_bytes()).hexdigest() == 'd2a9adda0f8d36e952cdb44ec2fefbbe1f4146319272e779eed15f6c06a813a5'
-bridge = (ROOT / 'app/src/main/java/org/openbw/androidtest/NativeBridge.java').read_text()
+bridge = (ROOT / 'OpenSCBW_Android/app/src/main/java/org/openscbw/android/NativeBridge.java').read_text()
 methods = re.findall(r'static native \S+ (\w+)\(', bridge)
 assert methods
 libraries = {}
@@ -56,13 +56,13 @@ with zipfile.ZipFile(APK) as package, zipfile.ZipFile(PREVIOUS) as previous:
     assert not any(name.lower().endswith(('.mpq', '.p12', '.jks', '.keystore', '.wasm', '.html', '.js')) for name in package.namelist())
     dex = b''.join(package.read(name) for name in package.namelist() if name.endswith('.dex'))
     for expected in [b'StarDroid 1.0 Native (70)', b'Put together by ToadWarrior.',
-                     b'Lorg/openbw/androidtest/AppDiagnostics;', b'Lorg/openbw/androidtest/NativeCrashTrace;', b'Lorg/openbw/androidtest/CameraPan;', b'Scroll while placing', b'placementScroll']:
+                     b'Lorg/openscbw/android/AppDiagnostics;', b'Lorg/openscbw/android/NativeCrashTrace;', b'Lorg/openscbw/android/CameraPan;', b'Scroll while placing', b'placementScroll']:
         assert expected in dex, expected
     for forbidden in [b'Landroid/webkit/WebView;', b'Lcom/google/android/gms/', b'Cheats disable replay export.']:
         assert forbidden not in dex, forbidden
     for abi, machine in [('arm64-v8a', 183), ('x86_64', 62)]:
         for name in ('libopenbw.so', 'libsmacker.so'):
-            path = ROOT / 'native-libs' / abi / name
+            path = ROOT / 'OpenSCBW_Android/native-libs' / abi / name
             binary = path.read_bytes()
             assert binary == package.read('lib/' + abi + '/' + name)
             assert binary[:6] == b'\x7fELF\x02\x01'
@@ -79,9 +79,9 @@ with zipfile.ZipFile(APK) as package, zipfile.ZipFile(PREVIOUS) as previous:
             if name == 'libopenbw.so':
                 symbols = run(LLVM / 'llvm-nm', '-D', '--defined-only', path)
                 for method in methods:
-                    assert 'Java_org_openbw_androidtest_NativeBridge_' + method in symbols, method
+                    assert 'Java_org_openscbw_android_NativeBridge_' + method in symbols, method
             libraries[abi + '/' + name] = hashlib.sha256(binary).hexdigest()
-lint = ET.parse(ROOT / 'app/build/reports/lint-results-release.xml')
+lint = ET.parse(ROOT / 'OpenSCBW_Android/app/build/reports/lint-results-release.xml')
 errors = [issue.attrib for issue in lint.findall('issue') if issue.get('severity') in ('Error', 'Fatal')]
 assert not errors, errors
 regression = json.loads((ROOT / 'validation/native-placement-v1.0.json').read_text())
@@ -90,7 +90,7 @@ for report_name in ('native-placement-v1.0.json', 'placement-scroll-v1.0.json'):
     assert checked['passed'] and checked['versionCode'] == (69 if report_name == 'native-placement-v1.0.json' else 70)
     for name, digest in checked['sourceSha256'].items():
         assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest, name
-assert hashlib.sha256((ROOT / 'native-engine/ui/ui.h').read_bytes()).hexdigest() == regression['preparedUiSha256']
+assert hashlib.sha256((ROOT / 'OpenSCBW_Core/native-engine/ui/ui.h').read_bytes()).hexdigest() == regression['preparedUiSha256']
 report = {
     'passed': True, 'version': '1.0', 'versionCode': 70,
     'apkSha256': hashlib.sha256(APK.read_bytes()).hexdigest(), 'apkBytes': APK.stat().st_size,

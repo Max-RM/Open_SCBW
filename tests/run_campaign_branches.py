@@ -24,9 +24,9 @@ def run(case):
 with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:results=list(pool.map(run,cases))
 sha=lambda path:hashlib.sha256(path.read_bytes()).hexdigest()
 sources=['tests/native_campaigns.cpp','tests/native_campaign_cases.h','tests/native_objective_attempts.h','tests/native_mission_routes38.h','tests/run_campaign_branches.py',
-         'native/runtime.cpp','native/save_state.h','scripts/prepare_native.py',
-         'scripts/prepare_feedback.py','scripts/prepare_presentation.py','UPSTREAM.json']
-sources += [str(p.relative_to(ROOT)) for p in sorted((ROOT/'patches').glob('*.patch'))]
+         'OpenSCBW_Core/native/runtime.cpp','OpenSCBW_Core/native/save_state.h','scripts/prepare_native.py',
+         'scripts/prepare_feedback.py','scripts/prepare_presentation.py','OpenSCBW_Core/UPSTREAM.json']
+sources += [str(p.relative_to(ROOT)) for p in sorted((ROOT/'OpenSCBW_Core/patches').glob('*.patch'))]
 report=dict(version='0.38',passed=all(r['passed'] for r in results),originalCoreAssets=True,
     originalMaps=True,fullPlaythrough=False,scope='Original trigger outcomes with diagnostic actions documented in native_campaign_cases.h. Duran entrance runs without intervention. Other cases advance timers, remove branch targets, grant minerals, move the objective Probe or preserve player HP. The finale grants minerals, protects Gantrithor, moves it into anti-air combat, replaces destroyed Interceptors, clears defenders near the Overmind and then attacks the original Overmind through its victory sequence.',
     coreDataSha256={n:sha(args.data/n) for n in ('STARDAT.MPQ','BROODAT.MPQ','patch_rt.mpq')},

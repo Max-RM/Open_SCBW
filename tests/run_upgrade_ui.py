@@ -6,12 +6,12 @@ import hashlib, json, subprocess
 r = Path(__file__).resolve().parents[1]
 out = r/'build-native/upgrades65'
 hud = r/'build-native/hud59'
-src = r/'app/src/main/java/org/openbw/androidtest'
+src = r/'OpenSCBW_Android/app/src/main/java/org/openscbw/android'
 surface = (src/'NativeHud.java').read_text()
 start = surface.index('  void tooltip(Canvas canvas, String text, int width, int supplyRace)')
 end = surface.index('\n  RectF commandRect',start)
 tooltip = surface[start:end]
-java = r'''package org.openbw.androidtest;
+java = r'''package org.openscbw.android;
 import android.graphics.*;import java.nio.file.*;import java.util.*;import javax.imageio.ImageIO;import org.json.*;
 public class UpgradeUiHarness {
  static int checks;static void check(boolean ok,String why){checks++;if(!ok)throw new AssertionError(why);}
@@ -52,10 +52,10 @@ cp = str(hud/'classes')+':'+str(jar)
 subprocess.run(['java','-jar',str(r/'.tools/ecj.jar'),'-source','1.8','-target','1.8','-proc:none','-nowarn',
                 '-classpath',cp,'-d',str(out/'ui-classes'),str(harness),str(src/'CommandHint.java')],check=True)
 p = subprocess.run(['java','-Djava.awt.headless=true','-cp',str(out/'ui-classes')+':'+cp,
-                    'org.openbw.androidtest.UpgradeUiHarness',str(hud/'assets'),str(out),str(r/'app/src/main/assets/native/commands.json')],capture_output=True,text=True)
+                    'org.openscbw.android.UpgradeUiHarness',str(hud/'assets'),str(out),str(r/'OpenSCBW_Android/app/src/main/assets/native/commands.json')],capture_output=True,text=True)
 print(p.stdout+p.stderr)
 p.check_returncode()
 files = [src/n for n in ['NativeHud.java','NativeArt.java','CommandHint.java','CommandSlots.java']]
-files += [r/'patches/native-upgrades1.patch',r/'tests/native_upgrades.cpp',r/'tests/run_hud59.py',Path(__file__)]
+files += [r/'OpenSCBW_Core/patches/native-upgrades1.patch',r/'tests/native_upgrades.cpp',r/'tests/run_hud59.py',Path(__file__)]
 (r/'validation/upgrade-ui-v1.0.json').write_text(json.dumps({'passed':True,'physicalAndroid':False,'output':p.stdout.strip(),
  'sourceSha256':{str(f.relative_to(r)):hashlib.sha256(f.read_bytes()).hexdigest() for f in files}},indent=2)+'\n')

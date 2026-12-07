@@ -1,4 +1,4 @@
-package org.openbw.androidtest;
+package org.openscbw.android;
 import java.io.*;import java.util.*;import java.nio.file.*;import org.json.*;
 
 /** Production setup, transfer, scheduler and saved-turn restoration under delayed delivery. */

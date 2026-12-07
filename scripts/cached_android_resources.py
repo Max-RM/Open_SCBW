@@ -47,10 +47,10 @@ def version_manifest(data,code,version):
     return bytes(data)
 
 def prepare(root:Path,build:Path,code:int,version:str):
-    cache=root/'vendor/android-resource-cache'
+    cache=root/'OpenSCBW_Core/vendor/android-resource-cache'
     manifest=json.loads((cache/'source-sha256.json').read_text(encoding='utf-8'))
-    inputs={p.relative_to(root).as_posix() for p in (root/'app/src/main/res').rglob('*') if p.is_file()}
-    inputs.add('app/src/main/AndroidManifest.xml')
+    inputs={p.relative_to(root).as_posix() for p in (root/'OpenSCBW_Android/app/src/main/res').rglob('*') if p.is_file()}
+    inputs.add('OpenSCBW_Android/app/src/main/AndroidManifest.xml')
     assert inputs==set(manifest['inputs']),'Resource files were added or removed; run AAPT'
     for path,digest in manifest['inputs'].items():
         assert hashlib.sha256((root/path).read_bytes()).hexdigest()==digest,'Resource changed; run AAPT: '+path
@@ -63,7 +63,7 @@ def prepare(root:Path,build:Path,code:int,version:str):
             dest.writestr(item.filename,data,compress_type=item.compress_type)
     rjava=cache/'R.java'
     assert hashlib.sha256(rjava.read_bytes()).hexdigest()==manifest['rJavaSha256']
-    output=build/'generated/org/openbw/androidtest/R.java';output.parent.mkdir(parents=True,exist_ok=True)
+    output=build/'generated/org/openscbw/android/R.java';output.parent.mkdir(parents=True,exist_ok=True)
     output.write_bytes(rjava.read_bytes())
     print('PASS exact-match Android resource cache; versionCode updated to',code,flush=True)
 
