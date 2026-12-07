@@ -32,7 +32,7 @@ python3 tests/run_network_map1911.py --java-home .tools/jdk-17.0.21+9 --json-jar
 python3 tests/run_normal1911_review.py --baseline-source /external/StarDroid-1.9.10-source.zip
 ```
 
-See [build instructions](BUILD-1.9.11.txt) for source verification, packaging, signing and sealing.
+See the build instructions shipped with the 1.9.11 source ZIP for source verification, packaging, signing and sealing.
 
 ---
 
@@ -72,7 +72,7 @@ python3 tests/run_retained_import1910.py --json-jar /external/json.jar --output 
 python3 tests/run_normal1910_review.py --baseline-source /external/StarDroid-1.9.9-source.zip
 ```
 
-See [build instructions](BUILD-1.9.10.txt) for source verification, packaging, signing and sealing.
+See the build instructions shipped with the 1.9.10 source ZIP for source verification, packaging, signing and sealing.
 
 ---
 
